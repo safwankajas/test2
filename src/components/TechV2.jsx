@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import MarqueePkg from "react-fast-marquee";
 import { fadeIn, textVariant } from "../utils/motion";
@@ -197,9 +198,189 @@ const GlassFolderCard = ({ group, theme, isOpen, onToggle, iconLookup }) => {
   );
 };
 
+const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
+  const [filter, setFilter] = useState(initialCategory ?? "all");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  const totalSkills = skillGroups.reduce((n, g) => n + g.items.length, 0);
+  const visibleGroups =
+    filter === "all"
+      ? skillGroups.map((g, idx) => ({ g, theme: FOLDER_THEMES[idx % FOLDER_THEMES.length] }))
+      : skillGroups
+          .map((g, idx) => ({ g, theme: FOLDER_THEMES[idx % FOLDER_THEMES.length] }))
+          .filter(({ g }) => g.category === filter);
+
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='all-skills-modal-title'
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={onClose}
+          className='fixed inset-0 z-[9995] bg-[#050816]/80 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center'
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className='relative w-full max-w-3xl max-h-[84vh] flex flex-col overflow-hidden rounded-3xl bg-[#0e0b22]/95 border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.14)]'
+          >
+            {/* Fixed Header + Category Filter Pills */}
+            <div className='flex-shrink-0 p-5 sm:p-7 pb-4 border-b border-white/10 space-y-4'>
+              <div className='flex items-start justify-between gap-4'>
+                <div>
+                  <p className='text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#00cea8]'>
+                    Complete Toolkit · {totalSkills} Skills
+                  </p>
+                  <h3
+                    id='all-skills-modal-title'
+                    className='text-white font-black text-2xl sm:text-[26px] tracking-tight mt-0.5'
+                  >
+                    All Skills &amp; Technologies
+                  </h3>
+                </div>
+                <button
+                  type='button'
+                  onClick={onClose}
+                  aria-label='Close skills modal'
+                  className='w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/20 border border-white/15 text-white/90 text-xs flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors'
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className='flex flex-wrap gap-1.5'>
+                <button
+                  type='button'
+                  onClick={() => setFilter("all")}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border cursor-pointer transition-all ${
+                    filter === "all"
+                      ? "bg-[#915eff] border-[#c4b5fd]/60 text-white"
+                      : "bg-white/[0.05] border-white/10 text-secondary hover:text-white"
+                  }`}
+                >
+                  All ({totalSkills})
+                </button>
+                {skillGroups.map((g, idx) => {
+                  const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
+                  const active = filter === g.category;
+                  return (
+                    <button
+                      key={g.category}
+                      type='button'
+                      onClick={() => setFilter(g.category)}
+                      style={
+                        active
+                          ? {
+                              background: theme.pillBg,
+                              borderColor: theme.pillBorder,
+                              color: "#ffffff",
+                            }
+                          : undefined
+                      }
+                      className={`px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-all ${
+                        active
+                          ? ""
+                          : "bg-white/[0.05] border-white/10 text-secondary hover:text-white"
+                      }`}
+                    >
+                      {g.category}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className='flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-5 space-y-6'>
+              {visibleGroups.map(({ g, theme }) => (
+                <div key={g.category}>
+                  <div className='flex items-center gap-2 mb-3'>
+                    <span
+                      style={{ backgroundColor: theme.accent }}
+                      className='w-2 h-2 rounded-full'
+                    />
+                    <h4 className='text-white font-bold text-sm sm:text-[15px] tracking-tight'>
+                      {g.category}
+                    </h4>
+                    <span className='text-[10.5px] text-secondary/70 tabular-nums'>
+                      ({g.items.length})
+                    </span>
+                  </div>
+
+                  <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5'>
+                    {g.items.map((item) => {
+                      const pngIcon = iconLookup.get(normalize(item));
+                      return (
+                        <div
+                          key={item}
+                          style={{
+                            background: theme.pillBg,
+                            borderColor: theme.pillBorder,
+                          }}
+                          className='rounded-xl border px-3 py-2.5 flex items-center gap-2.5 hover:brightness-125 transition-all min-w-0'
+                        >
+                          <span className='flex-shrink-0'>
+                            {renderSkillIcon(item, pngIcon, "w-5 h-5")}
+                          </span>
+                          <span className='text-white text-xs font-semibold truncate'>
+                            {item}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Fixed Footer */}
+            <div className='flex-shrink-0 px-5 sm:px-7 py-3.5 border-t border-white/10 bg-[#0b081b]/70 flex items-center justify-between'>
+              <span className='text-[11px] text-secondary/75'>
+                Press <kbd className='px-1.5 py-0.5 rounded bg-white/10 text-white/90 text-[10px]'>Esc</kbd> to close
+              </span>
+              <button
+                type='button'
+                onClick={onClose}
+                className='px-4 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/15 text-xs font-semibold text-white cursor-pointer transition-colors'
+              >
+                Close
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+};
+
 const TechV2 = () => {
   // Start closed so the compact glass folders stay clean & uncluttered on load
   const [openIndex, setOpenIndex] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const iconLookup = useMemo(() => {
     const map = new Map();
@@ -245,41 +426,53 @@ const TechV2 = () => {
         }
         className='relative mt-9 glass-panel rounded-3xl h-[136px] sm:h-[146px] flex items-center overflow-hidden transition-[border-color,box-shadow] duration-300'
       >
-        {/* Subtle compact active folder pill badge floating in top-left/right inside fixed display */}
-        <AnimatePresence>
-          {activeGroup && activeTheme && (
-            <motion.div
-              key={`badge-${activeGroup.category}`}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-              className='absolute top-2.5 inset-x-4 z-20 flex items-center justify-between gap-2 pointer-events-none'
-            >
-              <span
-                style={{
-                  background: activeTheme.pillBg,
-                  borderColor: activeTheme.pillBorder,
-                  color: activeTheme.accent,
-                }}
-                className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9.5px] font-bold uppercase tracking-[0.18em] backdrop-blur-md'
-              >
-                <span
-                  style={{ backgroundColor: activeTheme.accent }}
-                  className='w-1.5 h-1.5 rounded-full'
-                />
-                {activeGroup.category}
-              </span>
+        {/* Top bar inside fixed display: active folder pill (if filtered) + "View all" modal trigger */}
+        <div className='absolute top-2.5 inset-x-4 z-20 flex items-center justify-between gap-2 pointer-events-none'>
+          <div>
+            <AnimatePresence>
+              {activeGroup && activeTheme && (
+                <motion.span
+                  key={`badge-${activeGroup.category}`}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  style={{
+                    background: activeTheme.pillBg,
+                    borderColor: activeTheme.pillBorder,
+                    color: activeTheme.accent,
+                  }}
+                  className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9.5px] font-bold uppercase tracking-[0.18em] backdrop-blur-md'
+                >
+                  <span
+                    style={{ backgroundColor: activeTheme.accent }}
+                    className='w-1.5 h-1.5 rounded-full'
+                  />
+                  {activeGroup.category}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className='flex items-center gap-1.5 pointer-events-auto'>
+            {activeGroup && (
               <button
                 type='button'
                 onClick={() => setOpenIndex(null)}
-                className='pointer-events-auto inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/15 text-white/90 text-[10px] font-semibold cursor-pointer transition-colors backdrop-blur-md'
+                className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/15 text-white/90 text-[10px] font-semibold cursor-pointer transition-colors backdrop-blur-md'
               >
                 All ✕
               </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+            <button
+              type='button'
+              onClick={() => setModalOpen(true)}
+              className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#915eff]/20 hover:bg-[#915eff] border border-[#c4b5fd]/35 text-[#e9d5ff] hover:text-white text-[10px] font-semibold cursor-pointer transition-colors backdrop-blur-md'
+            >
+              View all ↗
+            </button>
+          </div>
+        </div>
 
         <AnimatePresence mode='wait'>
           <motion.div
@@ -288,7 +481,7 @@ const TechV2 = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className={`w-full ${activeGroup ? "pt-4" : ""}`}
+            className='w-full pt-4'
           >
             <Marquee
               gradient={true}
@@ -348,6 +541,14 @@ const TechV2 = () => {
           );
         })}
       </div>
+
+      <AllSkillsModal
+        key={modalOpen ? activeGroup?.category ?? "all" : "closed"}
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        initialCategory={activeGroup?.category ?? "all"}
+        iconLookup={iconLookup}
+      />
     </>
   );
 };
