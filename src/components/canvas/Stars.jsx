@@ -35,14 +35,14 @@ const Stars = ({ arrayLength, ...props }) => {
 const StarsCanvas = () => {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 500px)').matches
+      ? window.matchMedia('(max-width: 1023px)').matches
       : false
   );
   const [inView, setInView] = useState(true);
   const inViewRef = useRef(true);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 500px)');
+    const mq = window.matchMedia('(max-width: 1023px)');
     const onChange = (e) => setIsMobile(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
@@ -63,8 +63,8 @@ const StarsCanvas = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // On mobile, the exact same 3D <Points> starfield renders inside <Abc />'s
-  // single <Canvas> so iPhone Safari never runs two competing WebGL contexts.
+  // Keep mobile/tablet Home (< lg, matching the poster card breakpoint) completely
+  // free of the second WebGL starfield canvas for faster load and zero scroll lag.
   if (isMobile) return null;
 
   return (

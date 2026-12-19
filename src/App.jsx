@@ -43,7 +43,7 @@ function Index() {
       {/* Non-blocking visual preloader rendered ABOVE the full SEO DOM,
           fading out smoothly once page & 3D avatar are ready */}
       <Preloader />
-      <header className='relative bg-hero-pattern bg-cover bg-no-repeat bg-center'>
+      <header className='relative bg-primary lg:bg-hero-pattern lg:bg-cover lg:bg-no-repeat lg:bg-center'>
         <Navbar />
         <div className='relative'>
           <Home />

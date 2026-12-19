@@ -1,40 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, PointMaterial, Points, useGLTF } from "@react-three/drei";
-import * as random from "maath/random/dist/maath-random.esm";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 import { Avatar } from "../components";
 import { loadWatchAnimation } from "../utils/watchAnimation";
 import "./Abc.css";
-
-// Real 3D rotating starfield rendered inside the SINGLE avatar <Canvas> on mobile
-// so iPhone Safari stays at 1 WebGL context (same 3D motion, zero scroll glitch!).
-const MobileStars = () => {
-  const ref = useRef();
-  const [sphere] = useState(() =>
-    random.inSphere(new Float32Array(1800), { radius: 11 })
-  );
-
-  useFrame((_, delta) => {
-    if (!ref.current) return;
-    ref.current.rotation.x -= delta / 12;
-    ref.current.rotation.y -= delta / 18;
-  });
-
-  return (
-    <group rotation={[0, 0, Math.PI / 4]} renderOrder={-1}>
-      <Points ref={ref} positions={sphere} stride={3} frustumCulled={false}>
-        <PointMaterial
-          transparent
-          color="#f272c8"
-          size={0.08}
-          sizeAttenuation={true}
-          depthWrite={false}
-          opacity={0.75}
-        />
-      </Points>
-    </group>
-  );
-};
 
 const MODEL_NAMES = ["a.glb", "b.glb", "c.glb", "d.glb", "e.glb", "f.glb", "g.glb", "h.glb", "i.glb"];
 
@@ -102,14 +71,19 @@ function Exp({ isMobile, onReady }) {
     // Smooth ease-in-out curve
     const t = rawT * rawT * (3 - 2 * rawT);
 
-    // Smoothly blend between gentle idle sway (±7 deg) and Overview 3/4 portrait
-    // angle so scrolling back up past rawT = 0.15 never snaps rotation.
-    if (!isDraggingRef.current && rawT < 0.15) {
-      swayTimeRef.current += dt;
-      const swayTarget = Math.sin(swayTimeRef.current * 0.6) * 0.12;
-      group.rotation.y += (swayTarget - group.rotation.y) * Math.min(dt * 6, 1);
-    } else if (rawT >= 0.15) {
-      group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
+    // On desktop, gently sway left-right (±7 deg) on Home and blend smoothly into
+    // a slight 3/4 portrait look on Overview. On mobile, skip idle sway so the avatar
+    // stays calm and steady unless manually rotated.
+    if (!isMobile) {
+      if (!isDraggingRef.current && rawT < 0.15) {
+        swayTimeRef.current += dt;
+        const swayTarget = Math.sin(swayTimeRef.current * 0.6) * 0.12;
+        group.rotation.y += (swayTarget - group.rotation.y) * Math.min(dt * 6, 1);
+      } else if (rawT >= 0.15) {
+        group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
+      }
+    } else {
+      group.rotation.y = 0;
     }
 
     // Smoothly zoom camera radius in to waist-up half portrait when scrolling into Overview
@@ -225,7 +199,6 @@ function Exp({ isMobile, onReady }) {
         intensity={1.0}
         color="#c4b5fd"
       />
-      {isMobile && <MobileStars />}
       <group
         ref={avatarGroupRef}
         scale={isMobile ? 4.0 : 4.5}
