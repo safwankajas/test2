@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
-  useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -407,19 +407,31 @@ const Experience = () => {
     };
   }, [measureGeometry, isDesktop]);
 
-  // Finish drawing & revealing the last card while it is still comfortably
-  // inside the viewport on both desktop and mobile.
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start 80%", "end 88%"],
-  });
+  // Direct live getBoundingClientRect() progress (immune to Framer Motion
+  // useScroll({ target }) stale cached offsets after mobile <-> desktop resize!)
+  const rawProgress = useMotionValue(0);
 
-  const smoothProgress = useSpring(scrollYProgress, {
+  const smoothProgress = useSpring(rawProgress, {
     stiffness: 68,
     damping: 24,
     mass: 0.45,
     restDelta: 0.0005,
   });
+
+  const computeProgress = useCallback(() => {
+    const el = timelineRef.current;
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    const vh = Math.max(window.innerHeight, 1);
+    // progress = 0 when top of timeline reaches 80% of viewport
+    // progress = 1 when bottom of timeline reaches 88% of viewport
+    const startY = vh * 0.8;
+    const endY = vh * 0.88 - rect.height;
+    const total = startY - endY;
+    const next = total > 0 ? Math.min(Math.max((startY - rect.top) / total, 0), 1) : 0;
+    rawProgress.set(next);
+    return next;
+  }, [rawProgress]);
 
   const applyPathOffset = useCallback((rawVal) => {
     const p = Math.min(Math.max(rawVal / LINE_COMPLETE, 0), 1);
@@ -429,6 +441,28 @@ const Experience = () => {
     if (activePathRef.current) activePathRef.current.style.strokeDashoffset = offset;
     if (glowPathRef.current) glowPathRef.current.style.strokeDashoffset = offset;
   }, []);
+
+  // Keep progress accurate on scroll, resize, and orientation change
+  useEffect(() => {
+    const onScroll = () => {
+      computeProgress();
+    };
+    const onResize = () => {
+      const next = computeProgress();
+      smoothProgress.jump(next);
+      applyPathOffset(next);
+    };
+
+    onResize();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+    };
+  }, [computeProgress, smoothProgress, applyPathOffset]);
 
   // Measure real SVG pixel length & apply current progress immediately
   // (prevents flashing blank/stale stroke when resizing mobile <-> desktop).
@@ -442,19 +476,29 @@ const Experience = () => {
     if (glowEl) {
       glowEl.style.strokeDasharray = `${len}`;
     }
-    applyPathOffset(smoothProgress.get());
-  }, [geometry.d, applyPathOffset, smoothProgress]);
+    const next = computeProgress();
+    smoothProgress.jump(next);
+    applyPathOffset(next);
+  }, [geometry.d, computeProgress, applyPathOffset, smoothProgress]);
 
   useMotionValueEvent(smoothProgress, "change", applyPathOffset);
 
   // Sync spring cleanly after a viewport breakpoint switch
   useEffect(() => {
-    const raf = window.requestAnimationFrame(() => {
-      smoothProgress.jump(scrollYProgress.get());
-      applyPathOffset(scrollYProgress.get());
+    let raf1 = null;
+    let raf2 = null;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const next = computeProgress();
+        smoothProgress.jump(next);
+        applyPathOffset(next);
+      });
     });
-    return () => window.cancelAnimationFrame(raf);
-  }, [isDesktop, scrollYProgress, smoothProgress, applyPathOffset]);
+    return () => {
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
+    };
+  }, [isDesktop, computeProgress, smoothProgress, applyPathOffset]);
 
   const setAnchorRef = (idx) => (el) => {
     anchorRefs.current[idx] = el;
