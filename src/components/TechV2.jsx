@@ -5,6 +5,7 @@ import { fadeIn, textVariant } from "../utils/motion";
 import { SectionWrapper } from "../hoc";
 import { technologies, skillGroups } from "../constants";
 import { styles } from "../style";
+import { renderSkillIcon } from "./SkillIcon";
 
 const Marquee = MarqueePkg?.default ?? MarqueePkg;
 
@@ -139,17 +140,7 @@ const GlassFolderCard = ({ group, theme, isOpen, onToggle, iconLookup }) => {
                     : ""
                 }`}
               >
-                {matchedIcon ? (
-                  <img
-                    src={matchedIcon}
-                    alt=''
-                    aria-hidden='true'
-                    loading='eager'
-                    className='w-3 h-3 sm:w-4 sm:h-4 object-contain'
-                  />
-                ) : (
-                  <span className='w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-[#0f172a]/20' />
-                )}
+                {renderSkillIcon(item, matchedIcon, "w-3 h-3 sm:w-4 sm:h-4")}
                 <span className='hidden sm:block text-[8px] font-black text-[#0f172a] leading-none truncate'>
                   {item}
                 </span>
@@ -326,22 +317,7 @@ const TechV2 = () => {
                     }
                     className='flex flex-col items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#915eff]/[0.06] border border-[#915eff]/20 hover:border-[#915eff]/50 transition-all min-w-[92px] sm:min-w-[104px] h-[82px] sm:h-[88px]'
                   >
-                    {tech.icon ? (
-                      <img
-                        className='w-8 h-8 sm:w-9 sm:h-9 object-contain'
-                        src={tech.icon}
-                        alt={tech.name}
-                        title={tech.name}
-                        loading='eager'
-                      />
-                    ) : (
-                      <span
-                        style={{
-                          backgroundColor: activeTheme?.accent || "#c4b5fd",
-                        }}
-                        className='w-3 h-3 rounded-full my-2'
-                      />
-                    )}
+                    {renderSkillIcon(tech.name, tech.icon, "w-8 h-8 sm:w-9 sm:h-9")}
                     <span className='text-[10.5px] sm:text-[11px] font-medium text-white/90 whitespace-nowrap'>
                       {tech.name}
                     </span>
