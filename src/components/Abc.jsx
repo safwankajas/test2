@@ -15,6 +15,8 @@ const SuspenseFallback = ({ onLoadingChange }) => {
 
 const Abc = () => {
   const wrapperRef = useRef(null);
+  const isActiveRef = useRef(true);
+  const [isActive, setIsActive] = useState(true);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(max-width: 500px)").matches
@@ -85,6 +87,15 @@ const Abc = () => {
       // Keep the WebGL canvas composited with opacity (avoid toggling visibility: hidden,
       // which causes a flash/glitch on mobile GPU compositors when scrolling back up).
       el.style.opacity = opacity.toFixed(3);
+
+      // Pause the WebGL render loop completely once the avatar has faded out below
+      // #about-services, keeping the model warm in memory so scrolling back up is instant
+      // with zero reload and zero GPU competition while scrolling fast on mobile.
+      const nextActive = opacity > 0.01;
+      if (nextActive !== isActiveRef.current) {
+        isActiveRef.current = nextActive;
+        setIsActive(nextActive);
+      }
     };
 
     const handleResize = () => {
@@ -111,6 +122,7 @@ const Abc = () => {
     >
       {isLoading && <CanvasLoader />}
       <Canvas
+        frameloop={isActive ? "always" : "never"}
         dpr={[1, 2]}
         camera={{ position: [0, 0, 21], fov: 25 }}
         resize={{ scroll: false }}
