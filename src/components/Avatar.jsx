@@ -37,12 +37,10 @@ function Avatar({ modelFile, isMobile, onReady }) {
     };
   }, [actions, mixer, onReady]);
 
-  // Stage 2: On desktop, after the page finishes loading, seamlessly upgrade the live
-  // material to the original 100% lossless 1024x1024 PNG textures.
-  // On mobile/iPhone, keep the fast 512px textures (already sharper than the phone's
-  // rendered avatar size) to avoid WebKit GPU memory spikes and mid-scroll freezes.
+  // Stage 2: After initial load settles, seamlessly upgrade BOTH desktop and mobile
+  // to the original 100% lossless 1024x1024 PNG textures (one slot at a time with
+  // frame yields so mobile GPUs stay smooth while delivering razor-sharp quality).
   useEffect(() => {
-    if (isMobile) return;
     const material = materials.Wolf3D_Avatar;
     if (!material) return;
 
@@ -60,12 +58,14 @@ function Avatar({ modelFile, isMobile, onReady }) {
 
     const upgradeTextures = async () => {
       const loader = new THREE.TextureLoader();
-      const maxAnisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 4);
+      const maxAnisotropy = Math.min(
+        gl.capabilities.getMaxAnisotropy(),
+        isMobile ? 4 : 8
+      );
 
       try {
         // Load & upload one HQ texture slot at a time, yielding a frame between
         // uploads so the main thread / GPU never freezes right after Home loads.
-        const results = [];
         for (const slot of activeSlots) {
           if (cancelled) break;
           const url = `/models/hq/${modelId}/${slot.key}.png`;
@@ -83,11 +83,12 @@ function Avatar({ modelFile, isMobile, onReady }) {
             ? THREE.SRGBColorSpace
             : THREE.NoColorSpace;
           tex.anisotropy = maxAnisotropy;
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
           if (prev) {
             tex.wrapS = prev.wrapS;
             tex.wrapT = prev.wrapT;
-            tex.minFilter = prev.minFilter;
-            tex.magFilter = prev.magFilter;
           }
           tex.needsUpdate = true;
 
@@ -99,24 +100,16 @@ function Avatar({ modelFile, isMobile, onReady }) {
           if (typeof gl.initTexture === "function") {
             gl.initTexture(tex);
           }
-          results.push({ slot, tex, hadPrev: Boolean(prev) });
-        }
 
-        if (cancelled) {
-          loadedTextures.forEach((tex) => tex.dispose());
-          return;
-        }
-
-        let slotStructureChanged = false;
-        for (const { slot, tex, hadPrev } of results) {
-          if (!hadPrev) slotStructureChanged = true;
+          // Swap each slot live as soon as it's uploaded so color sharpness (`map`)
+          // upgrades first on mobile without waiting for normal/roughness maps.
           material[slot.key] = tex;
           if (slot.mirrorTo && material[slot.mirrorTo]) {
             material[slot.mirrorTo] = tex;
           }
-        }
-        if (slotStructureChanged) {
-          material.needsUpdate = true;
+          if (!prev) {
+            material.needsUpdate = true;
+          }
         }
       } catch {
         // Keep the initial low-res textures if HQ textures fail to load.
