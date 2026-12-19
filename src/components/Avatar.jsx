@@ -45,7 +45,16 @@ function Avatar({ modelFile, isMobile, onReady }) {
     if (!material) return;
 
     const modelId = modelFile.replace(/\.glb$/i, "");
-    const activeSlots = TEXTURE_SLOTS.filter(({ key }) => Boolean(material[key]));
+    // On mobile, upgrade `map` (color/detail: face, eyes, hoodie, shoes) and
+    // `emissiveMap` to sharp 1024px lossless PNGs while skipping heavy normal/roughness
+    // maps (~2 MB) to keep iPhone Safari VRAM low and scrolling glitch-free.
+    const activeSlots = TEXTURE_SLOTS.filter(({ key }) => {
+      if (!material[key]) return false;
+      if (isMobile && (key === "normalMap" || key === "roughnessMap")) {
+        return false;
+      }
+      return true;
+    });
     if (!activeSlots.length) return;
 
     let cancelled = false;
@@ -57,6 +66,12 @@ function Avatar({ modelFile, isMobile, onReady }) {
       new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
 
     const upgradeTextures = async () => {
+      // Avoid uploading GPU textures right in the middle of an active mobile scroll
+      if (isMobile && window.scrollY > 100) {
+        timeoutHandle = window.setTimeout(scheduleUpgrade, 400);
+        return;
+      }
+
       const loader = new THREE.TextureLoader();
       const maxAnisotropy = Math.min(
         gl.capabilities.getMaxAnisotropy(),
@@ -127,7 +142,7 @@ function Avatar({ modelFile, isMobile, onReady }) {
         } else {
           upgradeTextures();
         }
-      }, 900);
+      }, isMobile ? 1400 : 900);
     };
 
     if (document.readyState === "complete") {

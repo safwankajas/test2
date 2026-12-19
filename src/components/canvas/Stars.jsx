@@ -3,9 +3,8 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Points, PointMaterial } from '@react-three/drei';
 import * as random from 'maath/random/dist/maath-random.esm';
 
-// Keep array lengths divisible by stride (3) so bounding sphere never produces NaN
+// Keep array length divisible by stride (3) so bounding sphere never produces NaN
 const DESKTOP_STARS_ARRAY_LEN = 5001; // 1,667 stars
-const MOBILE_STARS_ARRAY_LEN = 1800;  // 600 stars
 
 const Stars = ({ arrayLength, ...props }) => {
   const ref = useRef();
@@ -36,14 +35,14 @@ const Stars = ({ arrayLength, ...props }) => {
 const StarsCanvas = () => {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 767px)').matches
+      ? window.matchMedia('(max-width: 500px)').matches
       : false
   );
   const [inView, setInView] = useState(true);
   const inViewRef = useRef(true);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
+    const mq = window.matchMedia('(max-width: 500px)');
     const onChange = (e) => setIsMobile(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
@@ -64,13 +63,15 @@ const StarsCanvas = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const arrayLength = isMobile ? MOBILE_STARS_ARRAY_LEN : DESKTOP_STARS_ARRAY_LEN;
+  // On mobile, the exact same 3D <Points> starfield renders inside <Abc />'s
+  // single <Canvas> so iPhone Safari never runs two competing WebGL contexts.
+  if (isMobile) return null;
 
   return (
     <div className='w-full h-full absolute inset-0 z-0 pointer-events-none'>
       <Canvas
         frameloop={inView ? 'always' : 'never'}
-        dpr={isMobile ? 1 : [1, 2]}
+        dpr={[1, 2]}
         camera={{ position: [0, 0, 1] }}
         resize={{ scroll: false }}
         gl={{ antialias: false, powerPreference: 'low-power' }}
@@ -83,7 +84,7 @@ const StarsCanvas = () => {
         }}
       >
         <Suspense fallback={null}>
-          <Stars key={arrayLength} arrayLength={arrayLength} />
+          <Stars arrayLength={DESKTOP_STARS_ARRAY_LEN} />
         </Suspense>
       </Canvas>
     </div>
