@@ -60,7 +60,7 @@ function Exp({ isMobile, onReady }) {
       const relY = (event.clientY - rect.top) / rect.height;
 
       const insideAvatarBox =
-        relX >= 0.25 && relX <= 0.75 && relY >= 0.15 && relY <= 0.9;
+        relX >= 0.2 && relX <= 0.8 && relY >= 0.1 && relY <= 0.85;
 
       if (!insideAvatarBox) {
         event.stopPropagation();
@@ -109,8 +109,8 @@ function Exp({ isMobile, onReady }) {
       />
       <group
         ref={avatarGroupRef}
-        scale={isMobile ? 4 : 4.5}
-        position-y={isMobile ? -6.5 : -4.3}
+        scale={isMobile ? 4.0 : 4.5}
+        position-y={isMobile ? -4.4 : -4.3}
       >
         {currentModel && (
           <Avatar

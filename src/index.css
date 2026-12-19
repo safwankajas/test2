@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -29,8 +29,37 @@
 }
 
 .vertical-timeline-element-content {
-  box-shadow: inset 1px 1px  6px  #00cea8, 2px 2px  6px  #bf61ff,0px 0px  8px  #00cea8,0px 0px  8px  #bf61ff
-              
+  background: rgba(145, 94, 255, 0.06) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(145, 94, 255, 0.22) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 16px 40px rgba(5, 8, 22, 0.35), inset 0 1px 0 rgba(196, 181, 253, 0.18) !important;
+}
+
+.vertical-timeline-element-content-arrow {
+  border-right-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.vertical-timeline-element-icon {
+  box-shadow: 0 0 0 3px rgba(145, 94, 255, 0.55), 0 0 24px rgba(145, 94, 255, 0.35) !important;
+}
+
+.glass-panel {
+  background: rgba(145, 94, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(145, 94, 255, 0.22);
+  box-shadow: 0 16px 40px rgba(5, 8, 22, 0.35), inset 0 1px 0 rgba(196, 181, 253, 0.18);
+}
+
+.glass-panel-hover {
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(145, 94, 255, 0.45);
+  box-shadow: 0 24px 60px rgba(145, 94, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .hash-span {

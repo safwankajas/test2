@@ -10,25 +10,37 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      if (scrollTop > 100) {
+      const mainEl = document.querySelector("main");
+      const pastHome = mainEl
+        ? mainEl.getBoundingClientRect().top <= 2
+        : window.scrollY >= window.innerHeight;
+      if (pastHome) {
         setScrolled(true);
       } else {
         setScrolled(false);
+        setToggle(false);
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   return (
     <nav
       aria-label='Primary navigation'
+      aria-hidden={!scrolled}
       className={`
-    ${styles.paddingX} w-full flex items-center py-5 fixed top-0 z-20 ${
-      scrolled ? "bg-primary" : "bg-transparent"
+    ${styles.paddingX} w-full flex items-center py-4 fixed top-0 z-20 transition-all duration-300 ${
+      scrolled
+        ? "translate-y-0 opacity-100 bg-primary/90 backdrop-blur-md border-b border-white/10 shadow-lg"
+        : "-translate-y-full opacity-0 pointer-events-none"
     }`}
     >
       <div className='w-full flex justify-between items-center max-w-7xl mx-auto'>
