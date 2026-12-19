@@ -28,7 +28,7 @@ const ServiceCard = ({ index, title, icon }) => {
           <img
             src={icon}
             alt={`${title} icon`}
-            loading='lazy'
+            loading='eager'
             className='h-9 w-9 object-contain transition-transform duration-300 group-hover:scale-110'
           />
         </div>

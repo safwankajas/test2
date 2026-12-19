@@ -14,8 +14,12 @@
 }
 
 @layer base {
-  html, body {
-    overflow-x: hidden;
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   * {
@@ -23,7 +27,6 @@
     padding: 0;
     box-sizing: border-box;
     font-family: "Poppins", sans-serif;
-    scroll-behavior: smooth;
     color-scheme: dark;
   }
 }

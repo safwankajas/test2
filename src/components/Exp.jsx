@@ -25,7 +25,24 @@ function Exp({ isMobile, onReady }) {
   const controlsRef = useRef();
   const isDraggingRef = useRef(false);
   const swayTimeRef = useRef(0);
+  const stableVhRef = useRef(
+    typeof window !== "undefined" ? Math.max(window.innerHeight, 1) : 1
+  );
   const { gl } = useThree();
+
+  // Keep viewport height stable across mobile URL bar collapse/expand;
+  // only update when width changes (orientation change / desktop resize).
+  useEffect(() => {
+    let lastWidth = window.innerWidth;
+    const handleResize = () => {
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        stableVhRef.current = Math.max(window.innerHeight, 1);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const setAvatarHover = (hovered) => {
     window.dispatchEvent(
@@ -47,19 +64,20 @@ function Exp({ isMobile, onReady }) {
     if (!group) return;
     const cam = state.camera;
 
-    const dt = Math.min(delta, 0.1);
-    const vh = Math.max(window.innerHeight, 1);
+    const dt = Math.min(delta, 0.05);
+    const vh = stableVhRef.current;
     // 0 = Home (full body), 1 = Overview (zoomed half-body portrait)
     const rawT = Math.min(Math.max(window.scrollY / vh, 0), 1);
     // Smooth ease-in-out curve
     const t = rawT * rawT * (3 - 2 * rawT);
 
-    // Pause idle sway while dragging on Home
+    // Smoothly blend between gentle idle sway (±7 deg) and Overview 3/4 portrait
+    // angle so scrolling back up past rawT = 0.15 never snaps rotation.
     if (!isDraggingRef.current && rawT < 0.15) {
       swayTimeRef.current += dt;
-      group.rotation.y = Math.sin(swayTimeRef.current * 0.6) * 0.12;
+      const swayTarget = Math.sin(swayTimeRef.current * 0.6) * 0.12;
+      group.rotation.y += (swayTarget - group.rotation.y) * Math.min(dt * 6, 1);
     } else if (rawT >= 0.15) {
-      // Gently angle toward a crisp slight 3/4 portrait look as it zooms in
       group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
     }
 

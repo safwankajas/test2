@@ -40,7 +40,7 @@ const Tech = () => {
                   src={tech.icon}
                   alt={tech.name}
                   title={tech.name}
-                  loading='lazy'
+                  loading='eager'
                 />
                 <span className='text-[11px] font-medium text-secondary whitespace-nowrap'>
                   {tech.name}

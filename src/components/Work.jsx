@@ -45,7 +45,7 @@ const ProjectCard = ({
                 className='w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105'
                 src={image}
                 alt={`${name} project preview`}
-                loading='lazy'
+                loading='eager'
               />
             ) : (
               <div className='w-full h-full flex flex-col items-center justify-center p-6 text-center'>

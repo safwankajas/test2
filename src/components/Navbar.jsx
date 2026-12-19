@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react'
 import { Link } from 'react-router-dom';
 import {styles} from "../style";
 import {navLinks, siteInfo} from "../constants";
-import {logo,menu,close} from "../assets"
+import {menu,close} from "../assets"
 const Navbar = () => {
   const [active,setActive]=useState("");
   const [toggle,setToggle]=useState(false);
@@ -54,9 +54,11 @@ const Navbar = () => {
           }}
         >
           <img
-            src={logo}
+            src='/icon-192.png'
             alt={`${siteInfo.name} logo`}
-            className='hover:animate-pulse w-9 h-9 object-contain'
+            width={36}
+            height={36}
+            className='hover:animate-pulse w-9 h-9 rounded-full object-cover'
           />
           <span className='text-white text-[18px] font-bold cursor-pointer sm:block hidden'>
             {siteInfo.shortName}

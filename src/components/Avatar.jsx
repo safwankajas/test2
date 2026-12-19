@@ -50,26 +50,28 @@ function Avatar({ modelFile, onReady }) {
     let timeoutHandle = null;
     const loadedTextures = [];
 
+    const nextFrame = () =>
+      new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+
     const upgradeTextures = async () => {
       const loader = new THREE.TextureLoader();
       const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
 
       try {
-        const results = await Promise.all(
-          activeSlots.map(async (slot) => {
-            const url = `/models/hq/${modelId}/${slot.key}.png`;
-            const tex = await loader.loadAsync(url);
-            loadedTextures.push(tex);
-            return { slot, tex };
-          })
-        );
+        // Load & upload one HQ texture slot at a time, yielding a frame between
+        // uploads so the main thread / GPU never freezes right after Home loads.
+        const results = [];
+        for (const slot of activeSlots) {
+          if (cancelled) break;
+          const url = `/models/hq/${modelId}/${slot.key}.png`;
+          const tex = await loader.loadAsync(url);
+          loadedTextures.push(tex);
 
-        if (cancelled) {
-          loadedTextures.forEach((tex) => tex.dispose());
-          return;
-        }
+          if (cancelled) {
+            tex.dispose();
+            return;
+          }
 
-        for (const { slot, tex } of results) {
           const prev = material[slot.key];
           tex.flipY = false;
           tex.colorSpace = slot.srgb
@@ -84,25 +86,50 @@ function Avatar({ modelFile, onReady }) {
           }
           tex.needsUpdate = true;
 
+          await nextFrame();
+          if (cancelled) {
+            loadedTextures.forEach((t) => t.dispose());
+            return;
+          }
+          if (typeof gl.initTexture === "function") {
+            gl.initTexture(tex);
+          }
+          results.push({ slot, tex, hadPrev: Boolean(prev) });
+        }
+
+        if (cancelled) {
+          loadedTextures.forEach((tex) => tex.dispose());
+          return;
+        }
+
+        let slotStructureChanged = false;
+        for (const { slot, tex, hadPrev } of results) {
+          if (!hadPrev) slotStructureChanged = true;
           material[slot.key] = tex;
           if (slot.mirrorTo && material[slot.mirrorTo]) {
             material[slot.mirrorTo] = tex;
           }
         }
-        material.needsUpdate = true;
+        if (slotStructureChanged) {
+          material.needsUpdate = true;
+        }
       } catch {
         // Keep the initial low-res textures if HQ textures fail to load.
       }
     };
 
     const scheduleUpgrade = () => {
-      if (typeof window.requestIdleCallback === "function") {
-        idleHandle = window.requestIdleCallback(upgradeTextures, {
-          timeout: 1500,
-        });
-      } else {
-        timeoutHandle = window.setTimeout(upgradeTextures, 200);
-      }
+      // Give Home a brief breather after load so interactions feel instant first.
+      timeoutHandle = window.setTimeout(() => {
+        if (cancelled) return;
+        if (typeof window.requestIdleCallback === "function") {
+          idleHandle = window.requestIdleCallback(upgradeTextures, {
+            timeout: 2500,
+          });
+        } else {
+          upgradeTextures();
+        }
+      }, 900);
     };
 
     if (document.readyState === "complete") {

@@ -55,8 +55,9 @@ function Index() {
 
       {/* Single persistent 3D avatar stage: full-body on Home (in front of KA/JU & circle,
           behind interactive cards/badges), zooms to waist-up half portrait behind Overview,
-          and fades out cleanly afterwards */}
-      <div className='fixed inset-0 z-[5] pointer-events-none'>
+          and fades out cleanly afterwards. Use h-[100lvh] so mobile URL bar collapse/expand
+          never resizes the WebGL canvas mid-scroll. */}
+      <div className='fixed inset-x-0 top-0 h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
         <Abc />
       </div>
 

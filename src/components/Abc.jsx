@@ -46,17 +46,20 @@ const Abc = () => {
   // Stay fully interactive on Home, soften subtly behind Overview,
   // and fade out cleanly once scrolling past Overview into Experience.
   useEffect(() => {
+    // Lock viewport height to width changes so mobile browser URL bar
+    // collapse/expand never causes sudden opacity or zoom jumps.
+    let stableVh = Math.max(window.innerHeight, 1);
+    let lastWidth = window.innerWidth;
+
     const updateScrollState = () => {
       const el = wrapperRef.current;
       if (!el) return;
 
-      const vh = Math.max(window.innerHeight, 1);
+      const vh = stableVh;
       const y = window.scrollY;
       const ratio = y / vh;
 
       // Only allow dragging the 3D avatar while on Home
-      // (set pointer-events on BOTH wrapper & parent? Parent is pointer-events-none,
-      // wrapper flips to auto on Home so OrbitControls receives drag/touch!)
       el.style.pointerEvents = ratio < 0.55 ? "auto" : "none";
 
       // Opacity: 1 on Home -> softens in Overview -> starts hiding the exact moment
@@ -80,27 +83,39 @@ const Abc = () => {
         }
       }
 
+      // Keep the WebGL canvas composited with opacity (avoid toggling visibility: hidden,
+      // which causes a flash/glitch on mobile GPU compositors when scrolling back up).
       el.style.opacity = opacity.toFixed(3);
-      el.style.visibility = opacity <= 0.01 ? "hidden" : "visible";
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        stableVh = Math.max(window.innerHeight, 1);
+      }
+      updateScrollState();
     };
 
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState);
+    window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
+      window.removeEventListener("resize", handleResize);
     };
   }, [isMobile]);
 
   return (
-    <div ref={wrapperRef} className='relative w-full h-full will-change-[opacity]'>
+    <div
+      ref={wrapperRef}
+      className='relative w-full h-full transform-gpu will-change-[opacity]'
+    >
       {isLoading && <CanvasLoader />}
       <Canvas
         shadows='percentage'
         dpr={[1, 2]}
         camera={{ position: [0, 0, 21], fov: 25 }}
-        gl={{ preserveDrawingBuffer: true }}
+        resize={{ scroll: false }}
         className='d'
       >
         <Suspense fallback={<SuspenseFallback onLoadingChange={handleLoadingChange} />}>
