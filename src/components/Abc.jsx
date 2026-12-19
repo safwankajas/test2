@@ -22,6 +22,11 @@ const Abc = () => {
       ? window.matchMedia("(max-width: 500px)").matches
       : false
   );
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 1024px)").matches
+      : true
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLoadingChange = useCallback((loading) => {
@@ -33,14 +38,16 @@ const Abc = () => {
   }, []);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 500px)");
-    const handleMediaQueryChange = (event) => {
-      setIsMobile(event.matches);
-    };
+    const mobileMq = window.matchMedia("(max-width: 500px)");
+    const desktopMq = window.matchMedia("(min-width: 1024px)");
+    const handleMobileChange = (event) => setIsMobile(event.matches);
+    const handleDesktopChange = (event) => setIsDesktop(event.matches);
 
-    mediaQuery.addEventListener("change", handleMediaQueryChange);
+    mobileMq.addEventListener("change", handleMobileChange);
+    desktopMq.addEventListener("change", handleDesktopChange);
     return () => {
-      mediaQuery.removeEventListener("change", handleMediaQueryChange);
+      mobileMq.removeEventListener("change", handleMobileChange);
+      desktopMq.removeEventListener("change", handleDesktopChange);
     };
   }, []);
 
@@ -60,15 +67,14 @@ const Abc = () => {
       const y = Math.max(window.scrollY, 0);
       const ratio = y / vh;
 
-      if (isMobile) {
-        // On mobile, keep the 3D avatar strictly on Home (scroll it away naturally
-        // with the Home section so it never enters About or causes iOS blur glitches).
-        const clampedY = Math.min(y, vh * 1.2);
-        el.style.transform = `translate3d(0, ${-clampedY}px, 0)`;
+      if (!isDesktop) {
+        // On mobile/tablet (< lg), CSS positions the container `absolute top-0 h-[100svh]`
+        // so it scrolls away natively with Home — never touches About. Just pause WebGL offscreen.
+        el.style.transform = "";
         el.style.opacity = "1";
         el.style.pointerEvents = ratio < 0.55 ? "auto" : "none";
 
-        const nextActive = y < vh;
+        const nextActive = y < vh * 1.05;
         if (nextActive !== isActiveRef.current) {
           isActiveRef.current = nextActive;
           setIsActive(nextActive);
@@ -76,7 +82,7 @@ const Abc = () => {
         return;
       }
 
-      // Desktop: keep persistent fixed stage zooming behind Overview
+      // Desktop (lg+): keep persistent fixed stage zooming behind Overview
       el.style.transform = "";
 
       // Only allow dragging the 3D avatar while on Home
@@ -131,7 +137,7 @@ const Abc = () => {
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", handleResize);
     };
-  }, [isMobile]);
+  }, [isDesktop]);
 
   return (
     <div
@@ -155,7 +161,7 @@ const Abc = () => {
         className='d'
       >
         <Suspense fallback={<SuspenseFallback onLoadingChange={handleLoadingChange} />}>
-          <Exp isMobile={isMobile} onReady={handleReady} />
+          <Exp isMobile={isMobile} isDesktop={isDesktop} onReady={handleReady} />
         </Suspense>
       </Canvas>
     </div>

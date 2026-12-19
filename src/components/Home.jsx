@@ -455,10 +455,11 @@ const Home = () => {
         </motion.div>
       </div>
 
-      {/* MOBILE POSTER-CARD BOTTOM SCRIM (z-[2] stays BEHIND the 3D avatar so it never slices the avatar while scrolling) */}
+      {/* MOBILE POSTER-CARD BOTTOM SCRIM (z-[14] sits in front of the Home-only 3D avatar
+          so its lower legs dissolve smoothly behind the Safwan Kajas text & controls) */}
       <div
         aria-hidden='true'
-        className='lg:hidden pointer-events-none absolute inset-x-0 bottom-0 h-[40%] z-[2] bg-gradient-to-t from-[#050816] via-[#050816]/80 to-transparent'
+        className='lg:hidden pointer-events-none absolute inset-x-0 bottom-0 h-[44%] z-[14] bg-gradient-to-t from-[#050816] via-[#050816]/85 to-transparent'
       />
 
       {/* Mobile magazine-style 3-part top header strip inside poster card */}

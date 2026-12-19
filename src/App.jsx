@@ -56,11 +56,10 @@ function Index() {
         />
       </header>
 
-      {/* Single persistent 3D avatar stage: full-body on Home (in front of KA/JU & circle,
-          behind interactive cards/badges), zooms to waist-up half portrait behind Overview,
-          and fades out cleanly afterwards. Use h-[100lvh] so mobile URL bar collapse/expand
-          never resizes the WebGL canvas mid-scroll. */}
-      <div className='fixed inset-x-0 top-0 h-screen h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
+      {/* On mobile/tablet (< lg), position ABSOLUTE inside the top 100svh so the 3D avatar
+          scrolls away natively with Home and can NEVER enter About or lag behind scroll.
+          On desktop (lg+), stay FIXED so it smoothly zooms into the Overview half-body portrait. */}
+      <div className='absolute inset-x-0 top-0 h-[100svh] lg:fixed lg:h-screen lg:h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
         <Abc />
       </div>
 

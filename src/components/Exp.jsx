@@ -19,7 +19,7 @@ const initialModel = getCurrentModel();
 useGLTF.preload(`/models/${initialModel}`);
 loadWatchAnimation().catch(() => {});
 
-function Exp({ isMobile, onReady }) {
+function Exp({ isMobile, isDesktop, onReady }) {
   const [currentModel, setCurrentModel] = useState(initialModel);
   const avatarGroupRef = useRef();
   const controlsRef = useRef();
@@ -64,9 +64,9 @@ function Exp({ isMobile, onReady }) {
     if (!group) return;
     const cam = state.camera;
 
-    // On mobile, keep the 3D avatar strictly at Home framing (no idle sway and
-    // no scroll-zoom into About so scrolling into About is completely glitch-free).
-    if (isMobile) {
+    // On mobile/tablet (< lg), keep the 3D avatar strictly at Home framing (no idle sway
+    // and no scroll-zoom into About so scrolling into About is completely glitch-free).
+    if (!isDesktop) {
       group.rotation.y = 0;
       return;
     }
