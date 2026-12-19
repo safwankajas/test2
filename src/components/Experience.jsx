@@ -265,6 +265,19 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
     };
   }, [milestone, onClose]);
 
+  const [isMobileModal, setIsMobileModal] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 639px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = (e) => setIsMobileModal(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   if (typeof document === "undefined") return null;
 
   return createPortal(
@@ -279,18 +292,31 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className='fixed inset-0 z-[9995] bg-[#050816]/80 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center'
+          className='fixed inset-0 z-[9995] bg-[#050816]/80 backdrop-blur-md p-0 sm:p-6 flex items-end sm:items-center justify-center'
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            initial={
+              isMobileModal
+                ? { opacity: 1, y: "100%" }
+                : { opacity: 0, y: 20, scale: 0.96 }
+            }
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            exit={
+              isMobileModal
+                ? { opacity: 1, y: "100%" }
+                : { opacity: 0, y: 12, scale: 0.96 }
+            }
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='relative w-full max-w-xl max-h-[82vh] flex flex-col overflow-hidden rounded-3xl bg-[#0e0b22]/95 border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            className='relative w-full sm:max-w-xl h-[78dvh] sm:h-[520px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl bg-[#0e0b22]/95 border-t border-x sm:border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]'
           >
+            {/* Mobile bottom-sheet grab handle */}
+            <div className='sm:hidden flex-shrink-0 pt-3 pb-1 flex justify-center'>
+              <span className='w-10 h-1 rounded-full bg-white/25' />
+            </div>
+
             {/* Fixed Header */}
-            <div className='flex-shrink-0 flex items-start justify-between gap-4 p-5 sm:p-7 pb-4 border-b border-white/10'>
+            <div className='flex-shrink-0 flex items-start justify-between gap-4 p-5 pt-3 sm:p-7 sm:pb-4 pb-4 border-b border-white/10'>
               <div className='flex items-start gap-4 min-w-0'>
                 <div
                   className='w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border border-white/20 shadow-[0_12px_28px_rgba(145,94,255,0.3)]'

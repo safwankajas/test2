@@ -200,6 +200,18 @@ const GlassFolderCard = ({ group, theme, isOpen, onToggle, iconLookup }) => {
 
 const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
   const [filter, setFilter] = useState(initialCategory ?? "all");
+  const [isMobileModal, setIsMobileModal] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 639px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = (e) => setIsMobileModal(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -237,18 +249,31 @@ const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className='fixed inset-0 z-[9995] bg-[#050816]/80 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center'
+          className='fixed inset-0 z-[9995] bg-[#050816]/80 backdrop-blur-md p-0 sm:p-6 flex items-end sm:items-center justify-center'
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            initial={
+              isMobileModal
+                ? { opacity: 1, y: "100%" }
+                : { opacity: 0, y: 20, scale: 0.96 }
+            }
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            exit={
+              isMobileModal
+                ? { opacity: 1, y: "100%" }
+                : { opacity: 0, y: 12, scale: 0.96 }
+            }
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='relative w-full max-w-3xl max-h-[84vh] flex flex-col overflow-hidden rounded-3xl bg-[#0e0b22]/95 border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            className='relative w-full sm:max-w-3xl h-[80dvh] sm:h-[580px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl bg-[#0e0b22]/95 border-t border-x sm:border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.14)]'
           >
+            {/* Mobile bottom-sheet grab handle */}
+            <div className='sm:hidden flex-shrink-0 pt-3 pb-1 flex justify-center'>
+              <span className='w-10 h-1 rounded-full bg-white/25' />
+            </div>
+
             {/* Fixed Header + Category Filter Pills */}
-            <div className='flex-shrink-0 p-5 sm:p-7 pb-4 border-b border-white/10 space-y-4'>
+            <div className='flex-shrink-0 p-5 pt-3 sm:p-7 sm:pb-4 pb-4 border-b border-white/10 space-y-4'>
               <div className='flex items-start justify-between gap-4'>
                 <div>
                   <p className='text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#00cea8]'>
