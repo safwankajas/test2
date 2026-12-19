@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -51,16 +53,16 @@ const buildCurvePath = (points, isDesktop) => {
       c2x = pt.x;
       c2y = pt.y - dy * 0.5;
     } else if (isDesktop) {
-      const swing = idx % 2 === 1 ? -110 : 90;
+      const swing = idx % 2 === 1 ? -96 : 82;
       c1x = Math.max(24, prevX + swing);
       c1y = prevY + dy * 0.35;
       c2x = Math.max(24, pt.x + swing * 0.65);
       c2y = pt.y - dy * 0.35;
     } else {
-      const swing = idx % 2 === 1 ? -24 : 20;
-      c1x = Math.max(10, Math.min(50, prevX + swing));
+      const swing = idx % 2 === 1 ? -22 : 18;
+      c1x = Math.max(10, Math.min(48, prevX + swing));
       c1y = prevY + dy * 0.36;
-      c2x = Math.max(10, Math.min(50, pt.x + swing * 0.55));
+      c2x = Math.max(10, Math.min(48, pt.x + swing * 0.55));
       c2y = pt.y - dy * 0.36;
     }
 
@@ -92,18 +94,18 @@ const measureNodeFractions = (segments) => {
   return cumulative.map((len) => len / total);
 };
 
-const LINE_COMPLETE = 0.76;
+const LINE_COMPLETE = 0.78;
 
 // Continuously scroll-driven multi-layer orbital node (zero React re-renders!)
 const MilestoneNode = ({ x, y, year, activeColor, progress, trigger, isDesktop }) => {
   const scrollTrigger = trigger * LINE_COMPLETE;
-  const start = Math.max(0, scrollTrigger - 0.045);
+  const start = Math.max(0, scrollTrigger - 0.05);
   const peak = Math.min(1, scrollTrigger + 0.03);
   const settle = Math.min(1, scrollTrigger + 0.11);
 
   const ringScale = useTransform(progress, [start, peak, settle], [0.78, 1.08, 1]);
   const glowOpacity = useTransform(progress, [start, peak], [0, 1]);
-  const pulseScale = useTransform(progress, [start, peak, settle], [0.65, 1.45, 1.18]);
+  const pulseScale = useTransform(progress, [start, peak, settle], [0.65, 1.42, 1.16]);
   const pulseOpacity = useTransform(progress, [start, peak, settle], [0, 0.55, 0.22]);
   const coreScale = useTransform(progress, [start, peak], [0.4, 1]);
   const yearOpacity = useTransform(progress, [start, settle], [0.22, 1]);
@@ -114,17 +116,15 @@ const MilestoneNode = ({ x, y, year, activeColor, progress, trigger, isDesktop }
       style={{ left: `${x}px`, top: `${y}px` }}
       className='absolute -translate-x-1/2 -translate-y-1/2 flex items-center pointer-events-none z-10'
     >
-      {/* Large editorial year marker (desktop) */}
       {isDesktop && (
         <motion.span
           style={{ opacity: yearOpacity, x: yearX }}
-          className='absolute right-11 lg:right-14 font-light tracking-[-0.03em] text-[42px] lg:text-[58px] leading-none text-white select-none tabular-nums whitespace-nowrap will-change-[transform,opacity]'
+          className='absolute right-11 lg:right-14 font-light tracking-[-0.03em] text-[42px] lg:text-[56px] leading-none text-white select-none tabular-nums whitespace-nowrap will-change-[transform,opacity]'
         >
           {year}
         </motion.span>
       )}
 
-      {/* Smooth scroll-linked outer aura bloom */}
       <motion.span
         aria-hidden='true'
         style={{
@@ -138,14 +138,12 @@ const MilestoneNode = ({ x, y, year, activeColor, progress, trigger, isDesktop }
         }`}
       />
 
-      {/* Base hollow orbital track ring (always visible so upcoming stops feel grounded) */}
       <motion.span
         style={{ scale: ringScale }}
         className={`relative rounded-full border-[1.5px] border-[#c4b5fd]/25 bg-[#07061a]/90 flex items-center justify-center will-change-transform ${
           isDesktop ? "w-10 h-10 lg:w-11 lg:h-11" : "w-6 h-6"
         }`}
       >
-        {/* Active lit ring overlay fading smoothly in as the line reaches this dot */}
         <motion.span
           aria-hidden='true'
           style={{
@@ -155,20 +153,16 @@ const MilestoneNode = ({ x, y, year, activeColor, progress, trigger, isDesktop }
           }}
           className='absolute -inset-[1.5px] rounded-full border-[1.5px] will-change-[opacity]'
         />
-
-        {/* Crisp inner dark bezel */}
         <span
           className={`relative rounded-full bg-[#050816] flex items-center justify-center ${
             isDesktop ? "w-6 h-6" : "w-3.5 h-3.5"
           }`}
         >
-          {/* Dimmed resting center dot */}
           <span
             className={`absolute rounded-full bg-[#c4b5fd]/25 ${
               isDesktop ? "w-1.5 h-1.5" : "w-1 h-1"
             }`}
           />
-          {/* Glowing gem core fading smoothly in */}
           <motion.span
             style={{
               opacity: glowOpacity,
@@ -186,81 +180,211 @@ const MilestoneNode = ({ x, y, year, activeColor, progress, trigger, isDesktop }
   );
 };
 
-// Continuously scroll-driven card: completely invisible before the curve
-// reaches its dot, then glides smoothly into place (zero binary pop!)
-const MilestoneCard = ({ milestone, index, progress, trigger, setAnchorRef }) => {
-  // Exact moment the curve touches this node, mapped onto [0, LINE_COMPLETE]
-  // so every card — including the final one — gets the exact same smooth glide!
+// Sleek uniform compact milestone card — click to open full details modal!
+const MilestoneCard = ({ milestone, progress, trigger, setAnchorRef, onOpen }) => {
   const scrollTrigger = trigger * LINE_COMPLETE;
-  const start = Math.max(0, scrollTrigger - 0.01);
+  const start = Math.max(0, scrollTrigger - 0.02);
   const end = Math.min(1, scrollTrigger + 0.13);
 
   const opacity = useTransform(progress, [start, end], [0, 1]);
-  const x = useTransform(progress, [start, end], [28, 0]);
-  const y = useTransform(progress, [start, end], [10, 0]);
-  const scale = useTransform(progress, [start, end], [0.96, 1]);
+  const x = useTransform(progress, [start, end], [24, 0]);
+  const scale = useTransform(progress, [start, end], [0.97, 1]);
   const pointerEvents = useTransform(progress, (v) =>
-    v >= scrollTrigger + 0.02 ? "auto" : "none"
+    v >= scrollTrigger - 0.01 ? "auto" : "none"
   );
 
   return (
-    <motion.article
-      style={{ opacity, x, y, scale, pointerEvents }}
-      className='glass-panel glass-panel-hover rounded-2xl p-5 sm:p-6 lg:p-7 relative will-change-[transform,opacity]'
+    <motion.button
+      type='button'
+      onClick={onOpen}
+      style={{ opacity, x, scale, pointerEvents }}
+      className='w-full text-left glass-panel glass-panel-hover rounded-2xl p-4 sm:p-5 lg:p-6 relative group cursor-pointer will-change-[transform,opacity]'
     >
-      <div className='flex items-start gap-4'>
-        {/* Anchor ref lets the SVG curve node lock directly to this badge center */}
+      <div className='flex items-center gap-3.5 sm:gap-4'>
         <div
           ref={setAnchorRef}
-          className='w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#915eff]/30 shadow-[0_10px_28px_rgba(145,94,255,0.2)]'
+          className='w-11 h-11 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#915eff]/30 shadow-[0_10px_24px_rgba(145,94,255,0.2)]'
           style={{ background: milestone.iconBg }}
         >
-          <span className='text-sm sm:text-base font-black tracking-tight text-white'>
+          <span className='text-xs sm:text-sm font-black tracking-tight text-white'>
             {milestone.monogram}
           </span>
         </div>
 
         <div className='min-w-0 flex-1'>
-          <div className='flex flex-wrap items-center gap-2 mb-1'>
-            <span className='md:hidden text-xs font-black tracking-wider text-[#c4b5fd] tabular-nums'>
+          <div className='flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5'>
+            <span className='md:hidden text-[11px] font-black tracking-wider text-[#c4b5fd] tabular-nums'>
               {milestone.year}
             </span>
-            <span className='text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#00cea8]'>
+            <span className='text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#00cea8]'>
               {milestone.date}
             </span>
-            <span className='text-[10px] font-semibold uppercase tracking-[0.16em] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-secondary'>
+            <span className='text-[9.5px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-secondary'>
               {milestone.kind}
             </span>
           </div>
 
-          <h3 className='text-white font-bold text-[18px] sm:text-[21px] leading-snug tracking-tight'>
+          <h3 className='text-white font-bold text-[16px] sm:text-[19px] leading-snug tracking-tight truncate group-hover:text-[#c4b5fd] transition-colors'>
             {milestone.title}
           </h3>
-          <p className='text-[#c4b5fd] font-semibold text-[13.5px] sm:text-[15px] mt-0.5'>
-            {milestone.org}
-          </p>
-          {milestone.client && (
-            <p className='text-secondary/85 text-[12px] sm:text-[13px] mt-0.5'>
-              Client: {milestone.client}
+          <div className='mt-0.5 flex flex-wrap items-center justify-between gap-2'>
+            <p className='text-secondary/90 text-[12.5px] sm:text-[13.5px] truncate'>
+              {milestone.org}
             </p>
-          )}
+            <span className='inline-flex items-center gap-1 text-[11px] font-semibold text-[#c4b5fd] group-hover:text-white transition-colors flex-shrink-0'>
+              Read more
+              <span
+                aria-hidden='true'
+                className='transition-transform group-hover:translate-x-0.5'
+              >
+                →
+              </span>
+            </span>
+          </div>
         </div>
       </div>
+    </motion.button>
+  );
+};
 
-      {milestone.points?.length > 0 && (
-        <ul className='mt-4 pt-3.5 border-t border-white/10 space-y-2'>
-          {milestone.points.map((point, idx) => (
-            <li
-              key={`milestone-${index}-pt-${idx}`}
-              className='flex items-start gap-2.5 text-secondary text-[13px] sm:text-[13.5px] leading-relaxed'
-            >
-              <span className='mt-[7px] w-1.5 h-1.5 rounded-full bg-[#915eff] flex-shrink-0' />
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
+// Portal modal showing complete milestone details with prev/next switcher
+const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
+  const milestone = activeIndex !== null ? milestones[activeIndex] : null;
+
+  useEffect(() => {
+    if (!milestone) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [milestone, onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {milestone && (
+        <motion.div
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='milestone-modal-title'
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={onClose}
+          className='fixed inset-0 z-[9995] bg-[#050816]/80 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center'
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className='relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl bg-[#0e0b22]/95 border border-[#915eff]/35 p-6 sm:p-8 shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]'
+          >
+            {/* Header */}
+            <div className='flex items-start justify-between gap-4'>
+              <div className='flex items-start gap-4 min-w-0'>
+                <div
+                  className='w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border border-white/20 shadow-[0_12px_28px_rgba(145,94,255,0.3)]'
+                  style={{ background: milestone.iconBg }}
+                >
+                  <span className='text-sm sm:text-base font-black text-white'>
+                    {milestone.monogram}
+                  </span>
+                </div>
+
+                <div className='min-w-0'>
+                  <div className='flex flex-wrap items-center gap-2 mb-1'>
+                    <span className='text-xs font-black text-[#c4b5fd] tabular-nums'>
+                      {milestone.year}
+                    </span>
+                    <span className='text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#00cea8]'>
+                      {milestone.date}
+                    </span>
+                    <span className='text-[9.5px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-secondary'>
+                      {milestone.kind}
+                    </span>
+                  </div>
+                  <h3
+                    id='milestone-modal-title'
+                    className='text-white font-bold text-xl sm:text-2xl leading-snug tracking-tight'
+                  >
+                    {milestone.title}
+                  </h3>
+                  <p className='text-[#c4b5fd] font-semibold text-sm sm:text-[15px] mt-0.5'>
+                    {milestone.org}
+                  </p>
+                  {milestone.client && (
+                    <p className='text-secondary/85 text-xs sm:text-[13px] mt-0.5'>
+                      Client: {milestone.client}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type='button'
+                onClick={onClose}
+                aria-label='Close details'
+                className='w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/20 border border-white/15 text-white/90 text-xs flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors'
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Full Highlights */}
+            {milestone.points?.length > 0 && (
+              <ul className='mt-6 pt-5 border-t border-white/10 space-y-3'>
+                {milestone.points.map((point, idx) => (
+                  <li
+                    key={`modal-pt-${idx}`}
+                    className='flex items-start gap-3 text-secondary/95 text-[13.5px] sm:text-[14.5px] leading-relaxed'
+                  >
+                    <span
+                      style={{ backgroundColor: milestone.dotColor }}
+                      className='mt-[8px] w-1.5 h-1.5 rounded-full flex-shrink-0'
+                    />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Modal footer navigation */}
+            <div className='mt-7 pt-4 border-t border-white/10 flex items-center justify-between gap-3'>
+              <button
+                type='button'
+                disabled={activeIndex <= 0}
+                onClick={() => onSelect(activeIndex - 1)}
+                className='px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none border border-white/10 text-xs font-semibold text-white cursor-pointer transition-colors'
+              >
+                ← Previous
+              </button>
+              <span className='text-[11px] font-semibold text-secondary/75 tabular-nums'>
+                {activeIndex + 1} / {milestones.length}
+              </span>
+              <button
+                type='button'
+                disabled={activeIndex >= milestones.length - 1}
+                onClick={() => onSelect(activeIndex + 1)}
+                className='px-3.5 py-1.5 rounded-full bg-[#915eff]/20 hover:bg-[#915eff] disabled:opacity-30 disabled:pointer-events-none border border-[#915eff]/40 text-xs font-semibold text-white cursor-pointer transition-colors'
+              >
+                Next →
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
       )}
-    </motion.article>
+    </AnimatePresence>,
+    document.body
   );
 };
 
@@ -277,9 +401,10 @@ const Experience = () => {
       ? window.matchMedia("(min-width: 768px)").matches
       : true
   );
+  const [selectedIdx, setSelectedIdx] = useState(null);
   const [geometry, setGeometry] = useState({
     width: 300,
-    height: 800,
+    height: 460,
     points: [],
     d: "",
     nodeFractions: [],
@@ -338,7 +463,6 @@ const Experience = () => {
     const containerEl = timelineRef.current;
     if (!trackEl || !containerEl) return;
 
-    // Read breakpoint live so mobile <-> desktop switches never mix old/new coordinates
     const desktopNow = window.matchMedia("(min-width: 768px)").matches;
     const width = Math.max(trackEl.clientWidth, 40);
     const height = Math.max(trackEl.clientHeight, 100);
@@ -351,8 +475,6 @@ const Experience = () => {
           y: ((idx + 0.5) / milestones.length) * height,
         };
       }
-      // Use layout offsetTop instead of getBoundingClientRect() so active
-      // Framer Motion transforms (y / scale) never skew node coordinates.
       const centerY =
         getOffsetTopRelativeTo(anchor, containerEl) + anchor.offsetHeight / 2;
       const x = desktopNow
@@ -362,10 +484,10 @@ const Experience = () => {
             ? width * 0.5
             : width * 0.64
         : idx === 0
-          ? 34
+          ? 32
           : idx % 2 === 1
-            ? 24
-            : 32;
+            ? 22
+            : 30;
       return { x, y: Math.max(24, Math.min(height - 16, centerY)) };
     });
 
@@ -381,7 +503,6 @@ const Experience = () => {
     const scheduleMeasure = () => {
       if (raf1 !== null) window.cancelAnimationFrame(raf1);
       if (raf2 !== null) window.cancelAnimationFrame(raf2);
-      // Wait for CSS grid reflow across mobile <-> desktop switches to settle
       raf1 = window.requestAnimationFrame(() => {
         raf2 = window.requestAnimationFrame(measureGeometry);
       });
@@ -407,8 +528,6 @@ const Experience = () => {
     };
   }, [measureGeometry, isDesktop]);
 
-  // Direct live getBoundingClientRect() progress (immune to Framer Motion
-  // useScroll({ target }) stale cached offsets after mobile <-> desktop resize!)
   const rawProgress = useMotionValue(0);
 
   const smoothProgress = useSpring(rawProgress, {
@@ -423,10 +542,8 @@ const Experience = () => {
     if (!el) return 0;
     const rect = el.getBoundingClientRect();
     const vh = Math.max(window.innerHeight, 1);
-    // progress = 0 when top of timeline reaches 80% of viewport
-    // progress = 1 when bottom of timeline reaches 88% of viewport
-    const startY = vh * 0.8;
-    const endY = vh * 0.88 - rect.height;
+    const startY = vh * 0.82;
+    const endY = vh * 0.72 - rect.height;
     const total = startY - endY;
     const next = total > 0 ? Math.min(Math.max((startY - rect.top) / total, 0), 1) : 0;
     rawProgress.set(next);
@@ -442,11 +559,8 @@ const Experience = () => {
     if (glowPathRef.current) glowPathRef.current.style.strokeDashoffset = offset;
   }, []);
 
-  // Keep progress accurate on scroll, resize, and orientation change
   useEffect(() => {
-    const onScroll = () => {
-      computeProgress();
-    };
+    const onScroll = () => computeProgress();
     const onResize = () => {
       const next = computeProgress();
       smoothProgress.jump(next);
@@ -464,8 +578,6 @@ const Experience = () => {
     };
   }, [computeProgress, smoothProgress, applyPathOffset]);
 
-  // Measure real SVG pixel length & apply current progress immediately
-  // (prevents flashing blank/stale stroke when resizing mobile <-> desktop).
   useEffect(() => {
     const pathEl = activePathRef.current;
     const glowEl = glowPathRef.current;
@@ -483,7 +595,6 @@ const Experience = () => {
 
   useMotionValueEvent(smoothProgress, "change", applyPathOffset);
 
-  // Sync spring cleanly after a viewport breakpoint switch
   useEffect(() => {
     let raf1 = null;
     let raf2 = null;
@@ -506,7 +617,7 @@ const Experience = () => {
 
   return (
     <div className='relative'>
-      {/* Subtle architectural graph-paper grid backdrop fading cleanly at edges */}
+      {/* Subtle architectural graph-paper grid backdrop */}
       <div
         aria-hidden='true'
         className='pointer-events-none absolute -inset-x-6 -inset-y-10 -z-10 opacity-70'
@@ -531,11 +642,14 @@ const Experience = () => {
         <h2 className={`${styles.sectionHeadText} mt-2`}>
           {profileInfo.workTitle}
         </h2>
+        <p className='mt-2.5 text-secondary/80 text-sm'>
+          Click any milestone to read full details.
+        </p>
       </motion.div>
 
       <div
         ref={timelineRef}
-        className='relative mt-12 sm:mt-16 grid grid-cols-[54px_1fr] md:grid-cols-[minmax(280px,42%)_1fr] gap-3 md:gap-8 lg:gap-10'
+        className='relative mt-10 sm:mt-14 grid grid-cols-[52px_1fr] md:grid-cols-[minmax(260px,40%)_1fr] gap-3 md:gap-8 lg:gap-10'
       >
         {/* Left pixel-accurate curved SVG track (ends cleanly at final dot!) */}
         <div ref={trackRef} className='relative'>
@@ -561,7 +675,6 @@ const Experience = () => {
                 </linearGradient>
               </defs>
 
-              {/* Subtle guide track ending cleanly at final node */}
               <path
                 d={geometry.d}
                 fill='none'
@@ -569,8 +682,6 @@ const Experience = () => {
                 strokeWidth={isDesktop ? 2 : 1.75}
                 strokeLinecap='round'
               />
-
-              {/* Soft fast fake-glow stroke (zero expensive SVG Gaussian blur filter!) */}
               <path
                 ref={glowPathRef}
                 d={geometry.d}
@@ -580,8 +691,6 @@ const Experience = () => {
                 strokeOpacity={0.18}
                 strokeLinecap='round'
               />
-
-              {/* Crisp animated gradient core stroke */}
               <path
                 ref={activePathRef}
                 d={geometry.d}
@@ -614,8 +723,8 @@ const Experience = () => {
           })}
         </div>
 
-        {/* Right milestone cards — smoothly glide in right as the curve hits each dot */}
-        <div className='flex flex-col gap-8 sm:gap-10 md:gap-14 lg:gap-16 py-2'>
+        {/* Uniform compact heading cards — click any card or "Read more" for modal */}
+        <div className='flex flex-col gap-6 sm:gap-8 md:gap-12 py-3'>
           {milestones.map((milestone, idx) => {
             const trigger =
               geometry.nodeFractions[idx] ??
@@ -624,15 +733,22 @@ const Experience = () => {
               <MilestoneCard
                 key={`card-${milestone.year}-${idx}`}
                 milestone={milestone}
-                index={idx}
                 progress={smoothProgress}
                 trigger={trigger}
                 setAnchorRef={setAnchorRef(idx)}
+                onOpen={() => setSelectedIdx(idx)}
               />
             );
           })}
         </div>
       </div>
+
+      <MilestoneModal
+        milestones={milestones}
+        activeIndex={selectedIdx}
+        onClose={() => setSelectedIdx(null)}
+        onSelect={setSelectedIdx}
+      />
     </div>
   );
 };
