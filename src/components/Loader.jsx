@@ -1,17 +1,9 @@
-import { Html, useProgress } from "@react-three/drei";
-
 const CanvasLoader = () => {
-  const { progress } = useProgress();
   return (
-    <Html
-      as='div'
-      center
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flexDirection: "column",
-      }}
+    <div
+      role='status'
+      aria-label='Loading 3D model'
+      className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center'
     >
       <span className='canvas-loader'></span>
       <p
@@ -22,9 +14,9 @@ const CanvasLoader = () => {
           marginTop: 40,
         }}
       >
-        {progress.toFixed(2)}%
+        Loading...
       </p>
-    </Html>
+    </div>
   );
 };
 

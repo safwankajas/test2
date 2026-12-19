@@ -2,16 +2,197 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./src/assets/PRFL11.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script
-    type="module"
-    src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-    <title>Safwan Kajas</title>
+
+    <!-- Primary SEO -->
+    <title>Safwan Kajas | Software Engineer &amp; 3D Web Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Safwan Kajas (Safwan K), a Software Engineer specializing in React, Node.js, Three.js, 3D visuals, and scalable full-stack web applications."
+    />
+    <meta
+      name="keywords"
+      content="Safwan Kajas, Safwan K, safwankajas, Software Engineer, Full Stack Developer, React Developer, Node.js Developer, Three.js Developer, 3D Web Developer, Portfolio, Kerala, India"
+    />
+    <meta name="author" content="Safwan Kajas" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://safwankajas.netlify.app/" />
+
+    <!-- Theme & PWA Icons -->
+    <meta name="theme-color" content="#050816" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Safwan Kajas" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://safwankajas.netlify.app/" />
+    <meta
+      property="og:title"
+      content="Safwan Kajas | Software Engineer &amp; 3D Web Developer"
+    />
+    <meta
+      property="og:description"
+      content="Portfolio of Safwan Kajas (Safwan K), a Software Engineer specializing in React, Node.js, Three.js, 3D visuals, and scalable full-stack web applications."
+    />
+    <meta property="og:image" content="https://safwankajas.netlify.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Safwan Kajas - Software Engineer and 3D Web Developer"
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Safwan Kajas | Software Engineer &amp; 3D Web Developer"
+    />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Safwan Kajas (Safwan K), a Software Engineer specializing in React, Node.js, Three.js, 3D visuals, and scalable full-stack web applications."
+    />
+    <meta name="twitter:image" content="https://safwankajas.netlify.app/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Safwan Kajas - Software Engineer and 3D Web Developer"
+    />
+
+    <!-- Performance Hints -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://safwankajas.netlify.app/#person",
+            "name": "Safwan Kajas",
+            "alternateName": ["Safwan K", "Safwankajas"],
+            "url": "https://safwankajas.netlify.app/",
+            "image": "https://safwankajas.netlify.app/og-image.jpg",
+            "jobTitle": "Software Engineer",
+            "description": "Software Engineer experienced in React, Node.js, Three.js, and full-stack web development.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Malappuram",
+              "addressRegion": "Kerala",
+              "addressCountry": "IN"
+            },
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Government Engineering College Idukki"
+            },
+            "knowsAbout": [
+              "HTML5",
+              "CSS3",
+              "JavaScript",
+              "TypeScript",
+              "React",
+              "Redux Toolkit",
+              "Tailwind CSS",
+              "Node.js",
+              "MongoDB",
+              "Three.js",
+              "Git",
+              "Figma",
+              "Docker"
+            ],
+            "sameAs": [
+              "https://github.com/safwankajas",
+              "https://www.linkedin.com/in/safwankajas",
+              "https://www.instagram.com/safwankajas/"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://safwankajas.netlify.app/#website",
+            "url": "https://safwankajas.netlify.app/",
+            "name": "Safwan Kajas Portfolio",
+            "description": "Official portfolio website of Safwan Kajas, Software Engineer & 3D Web Developer.",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://safwankajas.netlify.app/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://safwankajas.netlify.app/#profilepage",
+            "url": "https://safwankajas.netlify.app/",
+            "name": "Safwan Kajas | Software Engineer & 3D Web Developer",
+            "isPartOf": {
+              "@id": "https://safwankajas.netlify.app/#website"
+            },
+            "about": {
+              "@id": "https://safwankajas.netlify.app/#person"
+            },
+            "mainEntity": {
+              "@id": "https://safwankajas.netlify.app/#person"
+            }
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://safwankajas.netlify.app/#projects",
+            "name": "Featured Projects",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "CreativeWork",
+                  "name": "Lazim Hostel",
+                  "description": "A web-based platform that enables users to look for, reserve, and manage hostel accommodations.",
+                  "url": "https://lazimhostel.in/",
+                  "author": {
+                    "@id": "https://safwankajas.netlify.app/#person"
+                  },
+                  "keywords": ["React", "MongoDB", "Tailwind CSS"]
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "CreativeWork",
+                  "name": "Placement Cell",
+                  "description": "Web application that enables students to examine their details, update CGPA, and manage backlog records.",
+                  "url": "https://sites.google.com/view/placement-cell-geci/login",
+                  "author": {
+                    "@id": "https://safwankajas.netlify.app/#person"
+                  },
+                  "keywords": ["Google Sites", "Google Sheets", "Google Apps Script"]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root">
-    </div>
+    <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Safwan Kajas — Software Engineer &amp; 3D Web Developer</h1>
+        <p>
+          Portfolio of Safwan Kajas (Safwan K), a Software Engineer specializing
+          in React, Node.js, Three.js, and scalable full-stack web applications.
+        </p>
+        <p>
+          Please enable JavaScript to view the interactive 3D portfolio, or visit
+          <a href="/resume.html">the resume page</a>.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

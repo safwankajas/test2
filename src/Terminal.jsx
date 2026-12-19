@@ -2,6 +2,8 @@
 import './terminal.css';
 
 import React, { useState, useEffect } from 'react';
+import SEO from './components/SEO';
+import { PAGE_SEO } from './config/siteConfig';
 
 const Terminal = () => {
   const [currentDirectory, setCurrentDirectory] = useState('/');
@@ -130,8 +132,8 @@ const Terminal = () => {
   }, [passwordPrompt]);
 
   return (
-    
-    <div className="command-box">
+    <main className="command-box">
+      <SEO {...PAGE_SEO.terminal} />
       <div className="output">
         <span className="prompt">safwankajas@site:</span>
         <span className="directory">{currentDirectory}</span>
@@ -172,7 +174,7 @@ const Terminal = () => {
           placeholder="Type your command here..."
         />
       )}
-    </div>
+    </main>
   );
 };
 

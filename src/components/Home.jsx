@@ -2,6 +2,7 @@ import {motion } from "framer-motion";
 import { styles} from '../style';
 import {ComputersCanvas} from './canvas'
 import {Abc} from '../components'
+import {siteInfo, profileInfo} from '../constants'
 
 
 
@@ -16,16 +17,15 @@ const Home = () => {
         </div>
 
         <div >
-          <h1 className={`${styles.heroHeadText} text-white`} >Hi, I'm <span className=" text-[#915eff]"> Safwankajas</span></h1>
-          <p className={`${styles.heroSubText} mt-2 text-white-100`}>I develop 3D visuals, user <br className="sm:block hidden"/>
-              interfaces and web applications</p>
+          <h1 className={`${styles.heroHeadText} text-white`} >{profileInfo.heroGreeting} <span className=" text-[#915eff]"> {siteInfo.name}</span></h1>
+          <p className={`${styles.heroSubText} mt-2 text-white-100 max-w-lg`}>{profileInfo.heroTagline}</p>
         </div>
       
       </div>
     {/* <ComputersCanvas /> */}
     <Abc/>
       <div className=' absolute xs:bottom-10 xs:h-auto h-72 bottom-1 w-full flex justify-center items-center'>
-        <a href='#about'>
+        <a href='#about' aria-label='Scroll to About section'>
           <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
             <motion.div
               animate={{

@@ -9,16 +9,14 @@ const Computers = ({ isMobile }) => {
   const computer = useGLTF("./planet/watch.glb");
   return (
     <mesh>
-      <hemisphereLight intensity={0.15} groundColor='black' />
-      <spotLight
-        position={[5, 50, 50]}
-        angle={0.12}
-        penumbra={1}
-        intensity={1.5}
+      <ambientLight intensity={1.5} />
+      <hemisphereLight intensity={1.0} groundColor='black' />
+      <directionalLight
+        position={[5, 10, 10]}
+        intensity={2.5}
         castShadow
         shadow-mapSize={1024}
       />
-      <pointLight intensity={1} />
       <primitive
         object={computer.scene}
         scale={isMobile ? 4: 4.7}
@@ -30,24 +28,20 @@ const Computers = ({ isMobile }) => {
 };
 
 const ComputersCanvas = () => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 500px)").matches
+      : false
+  );
 
   useEffect(() => {
-    // Add a listener for changes to the screen size
     const mediaQuery = window.matchMedia("(max-width: 500px)");
-
-    // Set the initial value of the `isMobile` state variable
-    setIsMobile(mediaQuery.matches);
-
-    // Define a callback function to handle changes to the media query
     const handleMediaQueryChange = (event) => {
       setIsMobile(event.matches);
     };
 
-    // Add the callback function as a listener for changes to the media query
     mediaQuery.addEventListener("change", handleMediaQueryChange);
 
-    // Remove the listener when the component is unmounted
     return () => {
       mediaQuery.removeEventListener("change", handleMediaQueryChange);
     };
@@ -56,7 +50,7 @@ const ComputersCanvas = () => {
   return (
     <Canvas
       frameloop='demand'
-      shadows
+      shadows='percentage'
       dpr={[1, 2]}
       camera={{ position: [0, 0, 21], fov: 25 }}
       gl={{ preserveDrawingBuffer: true }}

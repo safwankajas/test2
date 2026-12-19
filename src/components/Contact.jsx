@@ -6,6 +6,7 @@ import { styles } from "../style";
 import { EarthCanvas } from "./canvas";
 import { SectionWrapper } from "../hoc";
 import { slideIn } from "../utils/motion";
+import { emailConfig, profileInfo, siteInfo } from "../constants";
 
 const Contact = () => {
   const formRef = useRef();
@@ -33,16 +34,16 @@ const Contact = () => {
 
     emailjs
       .send(
-        'service_fpm5hy5',
-        'template_ecr8cjg',
+        emailConfig.serviceId,
+        emailConfig.templateId,
         {
           from_name: form.name,
-          to_name: "Safwankajas",
+          to_name: siteInfo.name,
           from_email: form.email,
-          to_email: "safwankajas@gmail.com",
+          to_email: profileInfo.contactEmail,
           message: form.message,
         },
-        '3-m13A1ApiDp7P84W'
+        emailConfig.publicKey
       )
       .then(
         () => {
@@ -72,8 +73,8 @@ const Contact = () => {
         variants={slideIn("left", "tween", 0.2, 1)}
         className='flex-[0.5] bg-black-100 p-8 rounded-2xl'
       >
-        <p className={styles.sectionSubText}>Get in touch</p>
-        <h3 className={styles.sectionHeadText}>Contact.</h3>
+        <p className={styles.sectionSubText}>{profileInfo.contactSubtitle}</p>
+        <h2 className={styles.sectionHeadText}>{profileInfo.contactTitle}</h2>
 
         <form
           ref={formRef}
@@ -85,6 +86,8 @@ const Contact = () => {
             <input
               type='text'
               name='name'
+              autoComplete='name'
+              required
               value={form.name}
               onChange={handleChange}
               placeholder="What's your good name?"
@@ -96,6 +99,8 @@ const Contact = () => {
             <input
               type='email'
               name='email'
+              autoComplete='email'
+              required
               value={form.email}
               onChange={handleChange}
               placeholder="What's your web address?"
@@ -107,6 +112,7 @@ const Contact = () => {
             <textarea
               rows={7}
               name='message'
+              required
               value={form.message}
               onChange={handleChange}
               placeholder='What you want to say?'

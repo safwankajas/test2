@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useAnimations, useFBX, useGLTF } from "@react-three/drei";
 
 function Avatar({ modelFile }) {
@@ -7,13 +7,28 @@ function Avatar({ modelFile }) {
   // Load the 3D model based on the provided file name
   const { nodes, materials } = useGLTF(`models/${modelFile}`);
 
-  // Assuming there is a watch animation in watchfbx.fbx
-  const { animations: watchAnimation } = useFBX("animations/watchfbx.fbx");
-  watchAnimation[0].name = "watch";
-  const { actions } = useAnimations(watchAnimation, group);
+  // Load watch animation and clone/filter clip to avoid mutating hook cache
+  // and skip tracks (like Armature.*) absent in the Wolf3D avatar rig
+  const { animations: rawAnimations } = useFBX("animations/watchfbx.fbx");
+  const animations = useMemo(() => {
+    if (!rawAnimations?.length) return [];
+    const clip = rawAnimations[0].clone();
+    clip.name = "watch";
+    clip.tracks = clip.tracks.filter(
+      (track) => !track.name.startsWith("Armature.")
+    );
+    return [clip];
+  }, [rawAnimations]);
+
+  const { actions } = useAnimations(animations, group);
 
   useEffect(() => {
-    actions["watch"].reset().play();
+    const action = actions?.watch;
+    if (!action) return;
+    action.reset().play();
+    return () => {
+      action.stop();
+    };
   }, [actions]);
 
   return (

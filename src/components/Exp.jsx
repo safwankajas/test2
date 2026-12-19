@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { OrbitControls, Preload } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Avatar } from "../components";
 import "./Abc.css"; // Import your CSS file for styling
 
@@ -37,24 +37,26 @@ function Exp({ isMobile }) {
         maxPolarAngle={Math.PI / 2}
         minPolarAngle={Math.PI / 2}
       />
-      <Preload autoResolve items={[`models/${currentModel}`]} />
+      <ambientLight intensity={1.8} />
+      <hemisphereLight intensity={1.2} color="#ffffff" groundColor="#3b2f63" />
+      <directionalLight
+        position={[5, 8, 10]}
+        intensity={2.5}
+        castShadow
+        shadow-mapSize={1024}
+      />
+      <directionalLight
+        position={[-5, 5, -5]}
+        intensity={1.0}
+        color="#c4b5fd"
+      />
       <group scale={isMobile ? 4 : 4.5} position-y={isMobile ? -6.5 : -4.3}>
-        <spotLight
-          position={[5, 50, 50]}
-          angle={0.12}
-          penumbra={10}
-          intensity={0.1}
-          castShadow
-          shadow-mapSize={1024}
-        />
-        <pointLight intensity={2.5} />
         {currentModel && (
           <Avatar
             modelFile={currentModel}
             key={currentModel} // Ensure the Avatar component reloads when the model changes
           />
         )}
-        <ambientLight intensity={0.5} />
       </group>
     </>
   );

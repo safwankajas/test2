@@ -6,7 +6,7 @@ import {
 import { motion } from 'framer-motion';
 import "react-vertical-timeline-component/style.min.css";
 import { styles } from '../style';
-import { experiences } from '../constants';
+import { experiences, profileInfo } from '../constants';
 import { SectionWrapper } from '../hoc';
 import { textVariant,fadeIn } from '../utils/motion';
 
@@ -25,7 +25,8 @@ const ExperienceCard = ({ experience }) => {
         <div className="flex justify-center items-center w-full h-full">
           <img className=" w-[60%]  h-[60%] object-contain "
             src={experience.icon}
-            alt={experience.company_name} />
+            alt={experience.company_name}
+            loading='lazy' />
         </div>
       }
     >
@@ -65,8 +66,8 @@ const Experience = () => {
       whileInView="show"
       viewport={{ once: true,}}
       >
-        <p className={`${styles.sectionSubText} `}>WHAT I HAVE DONE SO FAR</p>
-        <h2 className={`${styles.sectionHeadText} `} >Work Experience.</h2>
+        <p className={`${styles.sectionSubText} `}>{profileInfo.workSubtitle}</p>
+        <h2 className={`${styles.sectionHeadText} `} >{profileInfo.workTitle}</h2>
       </motion.div>
       <div
        

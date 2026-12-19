@@ -10,6 +10,7 @@ import Resume from './Resume';
 import Abc from './Abc';
 import Exp from './Exp';
 import Avatar from './Avatar'
+import SEO from './SEO';
 
 export {
  Navbar,
@@ -24,5 +25,6 @@ export {
  ComputersCanvas,
  Abc,
  Exp,
- Avatar
+ Avatar,
+ SEO
 };
