@@ -11,7 +11,7 @@ const TEXTURE_SLOTS = [
   { key: "emissiveMap", srgb: true },
 ];
 
-function Avatar({ modelFile, onReady }) {
+function Avatar({ modelFile, isMobile, onReady }) {
   const group = useRef();
   const { gl } = useThree();
 
@@ -35,9 +35,12 @@ function Avatar({ modelFile, onReady }) {
     };
   }, [actions, mixer, onReady]);
 
-  // Stage 2: After the page finishes loading, seamlessly upgrade the live
+  // Stage 2: On desktop, after the page finishes loading, seamlessly upgrade the live
   // material to the original 100% lossless 1024x1024 PNG textures.
+  // On mobile/iPhone, keep the fast 512px textures (already sharper than the phone's
+  // rendered avatar size) to avoid WebKit GPU memory spikes and mid-scroll freezes.
   useEffect(() => {
+    if (isMobile) return;
     const material = materials.Wolf3D_Avatar;
     if (!material) return;
 
@@ -55,7 +58,7 @@ function Avatar({ modelFile, onReady }) {
 
     const upgradeTextures = async () => {
       const loader = new THREE.TextureLoader();
-      const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
+      const maxAnisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 4);
 
       try {
         // Load & upload one HQ texture slot at a time, yielding a frame between
@@ -148,7 +151,7 @@ function Avatar({ modelFile, onReady }) {
         window.clearTimeout(timeoutHandle);
       }
     };
-  }, [materials, modelFile, gl]);
+  }, [materials, modelFile, gl, isMobile]);
 
   // Offset by the average Hips.position drift in watch.json (-0.0583, -0.0305)
   // rotated by -90deg on X -> (+0.0583, 0, -0.0305) so the avatar spins on its center.

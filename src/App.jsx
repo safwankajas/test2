@@ -57,7 +57,7 @@ function Index() {
           behind interactive cards/badges), zooms to waist-up half portrait behind Overview,
           and fades out cleanly afterwards. Use h-[100lvh] so mobile URL bar collapse/expand
           never resizes the WebGL canvas mid-scroll. */}
-      <div className='fixed inset-x-0 top-0 h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
+      <div className='fixed inset-x-0 top-0 h-screen h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
         <Abc />
       </div>
 

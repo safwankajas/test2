@@ -1,6 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Preload } from "@react-three/drei";
 import CanvasLoader from "./Loader";
 import Exp from "./Exp";
 import "./Abc.css";
@@ -112,17 +111,22 @@ const Abc = () => {
     >
       {isLoading && <CanvasLoader />}
       <Canvas
-        shadows='percentage'
         dpr={[1, 2]}
         camera={{ position: [0, 0, 21], fov: 25 }}
         resize={{ scroll: false }}
+        gl={{ powerPreference: "high-performance", antialias: true }}
+        onCreated={({ gl }) => {
+          const canvas = gl.domElement;
+          const handleContextLost = (event) => {
+            event.preventDefault();
+          };
+          canvas.addEventListener("webglcontextlost", handleContextLost, false);
+        }}
         className='d'
       >
         <Suspense fallback={<SuspenseFallback onLoadingChange={handleLoadingChange} />}>
           <Exp isMobile={isMobile} onReady={handleReady} />
         </Suspense>
-
-        <Preload all />
       </Canvas>
     </div>
   );

@@ -92,19 +92,33 @@ function Exp({ isMobile, onReady }) {
       const controls = controlsRef.current;
 
       if (controls) {
-        controls.target.x += (targetX - controls.target.x) * lerpFactor;
-        controls.target.y += (targetY - controls.target.y) * lerpFactor;
-
+        const dTargetX = targetX - controls.target.x;
+        const dTargetY = targetY - controls.target.y;
         const dx = cam.position.x - controls.target.x;
         const dz = cam.position.z - controls.target.z;
         const curRadius = Math.hypot(dx, dz) || 1;
-        const nextRadius = curRadius + (targetRadius - curRadius) * lerpFactor;
-        const scale = nextRadius / curRadius;
+        const dRadius = targetRadius - curRadius;
+        const dCamY = targetY - cam.position.y;
 
-        cam.position.x = controls.target.x + dx * scale;
-        cam.position.z = controls.target.z + dz * scale;
-        cam.position.y += (targetY - cam.position.y) * lerpFactor;
-        controls.update();
+        // Skip redundant OrbitControls updates once settled (huge win on iPhone Safari)
+        const needsUpdate =
+          Math.abs(dTargetX) > 0.002 ||
+          Math.abs(dTargetY) > 0.002 ||
+          Math.abs(dRadius) > 0.002 ||
+          Math.abs(dCamY) > 0.002;
+
+        if (needsUpdate) {
+          controls.target.x += dTargetX * lerpFactor;
+          controls.target.y += dTargetY * lerpFactor;
+
+          const nextRadius = curRadius + dRadius * lerpFactor;
+          const scale = nextRadius / curRadius;
+
+          cam.position.x = controls.target.x + dx * scale;
+          cam.position.z = controls.target.z + dz * scale;
+          cam.position.y += dCamY * lerpFactor;
+          controls.update();
+        }
       }
     }
   });
@@ -174,8 +188,6 @@ function Exp({ isMobile, onReady }) {
       <directionalLight
         position={[5, 8, 10]}
         intensity={2.5}
-        castShadow
-        shadow-mapSize={1024}
       />
       <directionalLight
         position={[-5, 5, -5]}
@@ -189,17 +201,20 @@ function Exp({ isMobile, onReady }) {
       >
         {/* Invisible tightly-fitted hitbox around the 3D character so the rotate
             cursor only appears over the avatar itself, not empty Home background */}
-        <mesh
-          position={[0, 0.95, 0]}
-          onPointerOver={() => setAvatarHover(true)}
-          onPointerOut={() => setAvatarHover(false)}
-        >
-          <boxGeometry args={[0.74, 1.9, 0.5]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
+        {!isMobile && (
+          <mesh
+            position={[0, 0.95, 0]}
+            onPointerOver={() => setAvatarHover(true)}
+            onPointerOut={() => setAvatarHover(false)}
+          >
+            <boxGeometry args={[0.74, 1.9, 0.5]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        )}
         {currentModel && (
           <Avatar
             modelFile={currentModel}
+            isMobile={isMobile}
             key={currentModel}
             onReady={onReady}
           />
