@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import MarqueePkg from "react-fast-marquee";
 import { fadeIn, textVariant } from "../utils/motion";
 import { SectionWrapper } from "../hoc";
-import { technologies } from "../constants";
+import { technologies, skillGroups } from "../constants";
 import { styles } from "../style";
 
 const Marquee = MarqueePkg?.default ?? MarqueePkg;
@@ -33,7 +33,7 @@ const Tech = () => {
             {technologies.map((tech) => (
               <div
                 key={tech.name}
-                className='flex flex-col items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/[0.07] hover:border-[#915eff]/40 hover:bg-white/[0.08] transition-all min-w-[96px] sm:min-w-[108px]'
+                className='flex flex-col items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#915eff]/[0.06] border border-[#915eff]/20 hover:border-[#915eff]/50 hover:bg-[#915eff]/[0.12] transition-all min-w-[96px] sm:min-w-[108px]'
               >
                 <img
                   className='w-11 h-11 sm:w-12 sm:h-12 object-contain'
@@ -50,6 +50,31 @@ const Tech = () => {
           </div>
         </Marquee>
       </motion.div>
+
+      {/* Categorized full skill matrix from resume */}
+      <div className='mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+        {skillGroups.map((group) => (
+          <motion.div
+            key={group.category}
+            variants={fadeIn("up", "tween", 0.1, 0.6)}
+            className='glass-panel rounded-2xl p-5'
+          >
+            <h3 className='text-[11px] font-bold uppercase tracking-[0.2em] text-[#00cea8] mb-3'>
+              {group.category}
+            </h3>
+            <div className='flex flex-wrap gap-1.5'>
+              {group.items.map((item) => (
+                <span
+                  key={item}
+                  className='px-2.5 py-1 rounded-lg bg-[#915eff]/[0.08] border border-[#915eff]/20 text-[11.5px] font-medium text-white/90'
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
     </>
   );
 };

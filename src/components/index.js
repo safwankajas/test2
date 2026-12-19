@@ -11,6 +11,7 @@ import Abc from './Abc';
 import Exp from './Exp';
 import Avatar from './Avatar'
 import SEO from './SEO';
+import CustomCursor from './CustomCursor';
 
 export {
  Navbar,
@@ -26,5 +27,6 @@ export {
  Abc,
  Exp,
  Avatar,
- SEO
+ SEO,
+ CustomCursor
 };

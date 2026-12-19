@@ -30,6 +30,8 @@ import tesla from "./company/tesla.png";
 import lazim_hostel from "./lazim_hostel.png";
 import placement from "./placement.png";
 import tripguide from "./tripguide.png";
+import sherryfitz from "./sherryfitz.jpg";
+import tractorsupply from "./tractorsupply.jpg";
 
 export {
   logo,
@@ -61,4 +63,6 @@ export {
   lazim_hostel,
   placement,
   tripguide,
+  sherryfitz,
+  tractorsupply,
 };

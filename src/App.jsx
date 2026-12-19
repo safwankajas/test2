@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Navbar, Home, About, Experience, Tech, Work, Contact, StarsCanvas, SEO } from './components';
+import { Navbar, Home, About, Experience, Tech, Work, Contact, StarsCanvas, Abc, SEO, CustomCursor } from './components';
 import Terminal from './Terminal';
 import { PAGE_SEO, SITE_CONFIG } from './config/siteConfig';
 import { navLinks, socialLinks } from './constants';
@@ -8,6 +8,7 @@ import { navLinks, socialLinks } from './constants';
 const App = () => {
   return (
     <BrowserRouter>
+      <CustomCursor />
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/resume" element={<RedirectSite />} />
@@ -39,15 +40,27 @@ function Index() {
   return (
     <div className='relative z-0 bg-primary overflow-x-clip'>
       <SEO {...PAGE_SEO.home} />
-      <header className='bg-hero-pattern bg-cover bg-no-repeat bg-center'>
+      <header className='relative bg-hero-pattern bg-cover bg-no-repeat bg-center'>
         <Navbar />
-        <div className='relative z-0'>
+        <div className='relative'>
           <Home />
           <StarsCanvas />
         </div>
+        {/* Seamless fade dissolving hero background & stars into #050816 */}
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-x-0 bottom-0 h-44 z-[2] bg-gradient-to-b from-transparent via-[#050816]/70 to-[#050816]'
+        />
       </header>
 
-      <main className='relative z-0'>
+      {/* Single persistent 3D avatar stage: full-body on Home (in front of KA/JU & circle,
+          behind interactive cards/badges), zooms to waist-up half portrait behind Overview,
+          and fades out cleanly afterwards */}
+      <div className='fixed inset-0 z-[5] pointer-events-none'>
+        <Abc />
+      </div>
+
+      <main className='relative z-10'>
         {/* Subtle ambient glows so glass cards shine consistently down the page */}
         <div
           aria-hidden='true'

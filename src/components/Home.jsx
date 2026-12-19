@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Abc } from "../components";
 import {
   siteInfo,
   profileInfo,
@@ -188,8 +187,12 @@ const Home = () => {
   const colsY = useTransform(smooth, [0, 1], [0, -32]);
   const circleScale = useTransform(smooth, [0, 1], [1, 1.12]);
   const circleOpacity = useTransform(smooth, [0, 0.9], [1, 0.35]);
-  const avatarY = useTransform(smooth, [0, 1], ["0%", "5%"]);
   const hintOpacity = useTransform(smooth, [0, 0.12], [1, 0]);
+  const mobileTopY = useTransform(smooth, [0, 0.6], [0, -28]);
+  const mobileOpacity = useTransform(smooth, [0, 0.55], [1, 0]);
+  const mobileLeftX = useTransform(smooth, [0, 0.6], [0, -36]);
+  const mobileRightX = useTransform(smooth, [0, 0.6], [0, 36]);
+  const mobileBottomY = useTransform(smooth, [0, 0.6], [0, -40]);
 
   return (
     <section
@@ -305,13 +308,8 @@ const Home = () => {
         </div>
       </motion.div>
 
-      {/* Live interactive 3D Avatar */}
-      <motion.div
-        style={{ y: avatarY }}
-        className='relative z-10 w-full h-full will-change-transform'
-      >
-        <Abc />
-      </motion.div>
+      {/* Live interactive 3D Avatar is mounted as a persistent fixed stage in App.jsx
+          so it smoothly zooms into a half-body portrait when scrolling into Overview */}
 
       {/* DESKTOP / TABLET Overlay (lg+: curved floating badges around left of avatar, modular boxes right) */}
       <div className='pointer-events-none absolute inset-0 z-[15] max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-end'>
@@ -346,6 +344,7 @@ const Home = () => {
                 className='flex flex-col items-center gap-1.5 group'
               >
                 <span
+                  data-cursor-snap=''
                   className='w-12 h-12 xl:w-[54px] xl:h-[54px] rounded-[16px] flex items-center justify-center backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1'
                   style={{
                     background: item.bg,
@@ -454,22 +453,28 @@ const Home = () => {
         </motion.div>
       </div>
 
-      {/* MOBILE POSTER-CARD BOTTOM OVERLAY (soft gradient + title + bio + arrow button) */}
+      {/* MOBILE POSTER-CARD BOTTOM SCRIM (z-[2] stays BEHIND the 3D avatar so it never slices the avatar while scrolling) */}
       <div
         aria-hidden='true'
-        className='lg:hidden pointer-events-none absolute inset-x-3 bottom-3 h-[42%] z-[14] rounded-b-[32px] bg-gradient-to-t from-[#070512]/95 via-[#070512]/60 to-transparent'
+        className='lg:hidden pointer-events-none absolute inset-x-0 bottom-0 h-[40%] z-[2] bg-gradient-to-t from-[#050816] via-[#050816]/80 to-transparent'
       />
 
       {/* Mobile magazine-style 3-part top header strip inside poster card */}
-      <div className='lg:hidden pointer-events-none select-none absolute top-6 inset-x-7 z-[16] flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-white/75'>
+      <motion.div
+        style={{ y: mobileTopY, opacity: mobileOpacity }}
+        className='lg:hidden pointer-events-none select-none absolute top-6 inset-x-7 z-[16] flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 will-change-transform'
+      >
         <span>VOL.01</span>
         <span className='text-[#c4b5fd]'>{siteInfo.shortName}</span>
         <span className='tabular-nums'>{clockInfo.timeStr}</span>
-      </div>
+      </motion.div>
 
-      {/* Mobile poster-card bottom content */}
+      {/* Mobile poster-card bottom content (drifts & fades smoothly on scroll) */}
       <div className='lg:hidden pointer-events-auto absolute inset-x-3 bottom-3 z-[16] p-6 pb-7 flex items-end justify-between gap-4'>
-        <div className='min-w-0'>
+        <motion.div
+          style={{ x: mobileLeftX, y: mobileBottomY, opacity: mobileOpacity }}
+          className='min-w-0 drop-shadow-[0_4px_18px_rgba(5,8,22,0.95)] will-change-transform'
+        >
           <p className='text-white font-bold text-[28px] xs:text-[32px] leading-[1.08] tracking-[-0.02em]'>
             {siteInfo.name}
           </p>
@@ -495,10 +500,13 @@ const Home = () => {
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Interactive quick-menu button (toggles About / Experience / Projects / Skills / Contact / Resume) */}
-        <div className='relative flex-shrink-0'>
+        <motion.div
+          style={{ x: mobileRightX, y: mobileBottomY, opacity: mobileOpacity }}
+          className='relative flex-shrink-0 will-change-transform'
+        >
           <AnimatePresence>
             {mobileMenuOpen && (
               <>
@@ -578,7 +586,7 @@ const Home = () => {
               )}
             </svg>
           </button>
-        </div>
+        </motion.div>
       </div>
 
       {/* Desktop bottom center subtle hint */}

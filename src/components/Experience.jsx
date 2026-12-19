@@ -18,15 +18,21 @@ const ExperienceCard = ({ experience }) => {
       }}
       date={experience.date}
       dateClassName='text-secondary/90 font-medium'
-      iconStyle={{ background: experience.iconBg }}
+      iconStyle={{ background: experience.iconBg || "#151030" }}
       icon={
         <div className='flex justify-center items-center w-full h-full'>
-          <img
-            className='w-[62%] h-[62%] object-contain'
-            src={experience.icon}
-            alt={experience.company_name}
-            loading='lazy'
-          />
+          {experience.icon ? (
+            <img
+              className='w-[62%] h-[62%] object-contain'
+              src={experience.icon}
+              alt={experience.company_name}
+              loading='lazy'
+            />
+          ) : (
+            <span className='text-[11px] font-black tracking-tight text-white'>
+              {experience.monogram}
+            </span>
+          )}
         </div>
       }
     >
@@ -43,6 +49,14 @@ const ExperienceCard = ({ experience }) => {
         >
           {experience.company_name}
         </p>
+        {experience.client && (
+          <p
+            style={{ margin: "2px 0 0" }}
+            className='text-secondary/85 text-[12px] sm:text-[13px]'
+          >
+            Client: {experience.client}
+          </p>
+        )}
       </div>
 
       <ul className='mt-4 list-disc ml-4 space-y-2'>

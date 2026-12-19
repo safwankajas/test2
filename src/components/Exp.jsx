@@ -22,16 +22,73 @@ loadWatchAnimation().catch(() => {});
 function Exp({ isMobile, onReady }) {
   const [currentModel, setCurrentModel] = useState(initialModel);
   const avatarGroupRef = useRef();
+  const controlsRef = useRef();
   const isDraggingRef = useRef(false);
   const swayTimeRef = useRef(0);
   const { gl } = useThree();
 
-  // Gentle idle left-right sway (±7 deg) that pauses smoothly while dragging
-  useFrame((_, delta) => {
+  const setAvatarHover = (hovered) => {
+    window.dispatchEvent(
+      new CustomEvent("avatar-hover", { detail: hovered })
+    );
+  };
+
+  useEffect(() => {
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("avatar-hover", { detail: false })
+      );
+    };
+  }, []);
+
+  // Gentle idle left-right sway (±7 deg) + smooth scroll zoom into half-body portrait for Overview
+  useFrame((state, delta) => {
     const group = avatarGroupRef.current;
-    if (!group || isDraggingRef.current) return;
-    swayTimeRef.current += Math.min(delta, 0.1);
-    group.rotation.y = Math.sin(swayTimeRef.current * 0.6) * 0.12;
+    if (!group) return;
+    const cam = state.camera;
+
+    const dt = Math.min(delta, 0.1);
+    const vh = Math.max(window.innerHeight, 1);
+    // 0 = Home (full body), 1 = Overview (zoomed half-body portrait)
+    const rawT = Math.min(Math.max(window.scrollY / vh, 0), 1);
+    // Smooth ease-in-out curve
+    const t = rawT * rawT * (3 - 2 * rawT);
+
+    // Pause idle sway while dragging on Home
+    if (!isDraggingRef.current && rawT < 0.15) {
+      swayTimeRef.current += dt;
+      group.rotation.y = Math.sin(swayTimeRef.current * 0.6) * 0.12;
+    } else if (rawT >= 0.15) {
+      // Gently angle toward a crisp slight 3/4 portrait look as it zooms in
+      group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
+    }
+
+    // Smoothly zoom camera radius in to waist-up half portrait when scrolling into Overview
+    // (preserving whatever angle the user rotated to on Home!)
+    if (!isDraggingRef.current || rawT > 0.05) {
+      const targetRadius = isMobile ? 21 - 4.0 * t : 21 - 5.0 * t;
+      const targetY = isMobile ? 0.9 * t : 1.0 * t;
+      const targetX = isMobile ? 0 : -1.2 * t; // shifts portrait slightly right on desktop
+
+      const lerpFactor = Math.min(dt * 7, 1);
+      const controls = controlsRef.current;
+
+      if (controls) {
+        controls.target.x += (targetX - controls.target.x) * lerpFactor;
+        controls.target.y += (targetY - controls.target.y) * lerpFactor;
+
+        const dx = cam.position.x - controls.target.x;
+        const dz = cam.position.z - controls.target.z;
+        const curRadius = Math.hypot(dx, dz) || 1;
+        const nextRadius = curRadius + (targetRadius - curRadius) * lerpFactor;
+        const scale = nextRadius / curRadius;
+
+        cam.position.x = controls.target.x + dx * scale;
+        cam.position.z = controls.target.z + dz * scale;
+        cam.position.y += (targetY - cam.position.y) * lerpFactor;
+        controls.update();
+      }
+    }
   });
 
   useEffect(() => {
@@ -48,7 +105,6 @@ function Exp({ isMobile, onReady }) {
   useEffect(() => {
     const domElement = gl.domElement;
     const parent = domElement.parentElement;
-    domElement.style.touchAction = "pan-y";
 
     if (!parent) return;
 
@@ -80,6 +136,7 @@ function Exp({ isMobile, onReady }) {
   return (
     <>
       <OrbitControls
+        ref={controlsRef}
         enableZoom={false}
         enablePan={false}
         enableDamping
@@ -112,6 +169,16 @@ function Exp({ isMobile, onReady }) {
         scale={isMobile ? 4.0 : 4.5}
         position-y={isMobile ? -4.4 : -4.3}
       >
+        {/* Invisible tightly-fitted hitbox around the 3D character so the rotate
+            cursor only appears over the avatar itself, not empty Home background */}
+        <mesh
+          position={[0, 0.95, 0]}
+          onPointerOver={() => setAvatarHover(true)}
+          onPointerOut={() => setAvatarHover(false)}
+        >
+          <boxGeometry args={[0.74, 1.9, 0.5]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
         {currentModel && (
           <Avatar
             modelFile={currentModel}
