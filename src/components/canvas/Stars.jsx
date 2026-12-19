@@ -3,19 +3,17 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Points, PointMaterial } from '@react-three/drei';
 import * as random from 'maath/random/dist/maath-random.esm';
 
-const MOBILE_STARS = Array.from({ length: 45 }, (_, i) => ({
-  left: `${((i * 37.3) % 100).toFixed(2)}%`,
-  top: `${((i * 53.7) % 100).toFixed(2)}%`,
-  size: i % 5 === 0 ? 2.5 : i % 3 === 0 ? 2 : 1.5,
-  opacity: i % 4 === 0 ? 0.75 : 0.45,
-}));
+// Keep array lengths divisible by stride (3) so bounding sphere never produces NaN
+const DESKTOP_STARS_ARRAY_LEN = 5001; // 1,667 stars
+const MOBILE_STARS_ARRAY_LEN = 1800;  // 600 stars
 
-const Stars = (props) => {
+const Stars = ({ arrayLength, ...props }) => {
   const ref = useRef();
   const [sphere] = useState(() =>
-    random.inSphere(new Float32Array(5001), { radius: 1.2 })
+    random.inSphere(new Float32Array(arrayLength), { radius: 1.2 })
   );
   useFrame((state, delta) => {
+    if (!ref.current) return;
     ref.current.rotation.x -= delta / 10;
     ref.current.rotation.y -= delta / 15;
   });
@@ -41,6 +39,8 @@ const StarsCanvas = () => {
       ? window.matchMedia('(max-width: 767px)').matches
       : false
   );
+  const [inView, setInView] = useState(true);
+  const inViewRef = useRef(true);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -49,36 +49,41 @@ const StarsCanvas = () => {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Avoid running a second simultaneous WebGL context on mobile/iPhone Safari
-  // (keeps GPU memory low so the 3D avatar never stalls or reloads on scroll).
-  if (isMobile) {
-    return (
-      <div
-        aria-hidden='true'
-        className='w-full h-full absolute inset-0 z-0 pointer-events-none overflow-hidden'
-      >
-        {MOBILE_STARS.map((star, idx) => (
-          <span
-            key={idx}
-            className='absolute rounded-full bg-[#f272c8]'
-            style={{
-              left: star.left,
-              top: star.top,
-              width: star.size,
-              height: star.size,
-              opacity: star.opacity,
-            }}
-          />
-        ))}
-      </div>
-    );
-  }
+  // Pause the starfield render loop once scrolled past Home so it never
+  // competes with scrolling or the 3D avatar in lower sections.
+  useEffect(() => {
+    const onScroll = () => {
+      const visible = window.scrollY < window.innerHeight * 1.1;
+      if (visible !== inViewRef.current) {
+        inViewRef.current = visible;
+        setInView(visible);
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const arrayLength = isMobile ? MOBILE_STARS_ARRAY_LEN : DESKTOP_STARS_ARRAY_LEN;
 
   return (
-    <div className='w-full h-auto absolute inset-0 z-0 pointer-events-none'>
-      <Canvas camera={{ position: [0, 0, 1] }}>
+    <div className='w-full h-full absolute inset-0 z-0 pointer-events-none'>
+      <Canvas
+        frameloop={inView ? 'always' : 'never'}
+        dpr={isMobile ? 1 : [1, 2]}
+        camera={{ position: [0, 0, 1] }}
+        resize={{ scroll: false }}
+        gl={{ antialias: false, powerPreference: 'low-power' }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            'webglcontextlost',
+            (event) => event.preventDefault(),
+            false
+          );
+        }}
+      >
         <Suspense fallback={null}>
-          <Stars />
+          <Stars key={arrayLength} arrayLength={arrayLength} />
         </Suspense>
       </Canvas>
     </div>
