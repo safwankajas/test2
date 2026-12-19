@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Navbar, Home, About, Experience, Tech, Contact, StarsCanvas, Abc, SEO, CustomCursor, Preloader } from './components';
+import { Navbar, Home, About, Experience, TechV2, Contact, StarsCanvas, Abc, SEO, CustomCursor, Preloader } from './components';
 import Terminal from './Terminal';
 import { PAGE_SEO, SITE_CONFIG } from './config/siteConfig';
 import { navLinks, socialLinks } from './constants';
@@ -76,7 +76,8 @@ function Index() {
 
         <About />
         <Experience />
-        <Tech />
+        {/* Using TechV2 (interactive glass folders); original <Tech /> kept intact in components/Tech.jsx */}
+        <TechV2 />
         {/* Projects section temporarily hidden — re-enable <Work /> when ready */}
         <Contact />
       </main>

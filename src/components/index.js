@@ -4,6 +4,7 @@ import Home from "./Home";
 import About from "./About";
 import Experience from "./Experience";
 import Tech from "./Tech";
+import TechV2 from "./TechV2";
 import Work from "./Work";
 import Contact from "./Contact";
 import Resume from './Resume';
@@ -20,6 +21,7 @@ export {
  About,
  Experience,
  Tech,
+ TechV2,
  Work,
  Contact,
  Resume,
