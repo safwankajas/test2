@@ -1,33 +1,33 @@
 import React, { useEffect, useState } from "react";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 import { Avatar } from "../components";
-import "./Abc.css"; // Import your CSS file for styling
+import { loadWatchAnimation } from "../utils/watchAnimation";
+import "./Abc.css";
 
-function Exp({ isMobile }) {
-  const getCurrentModel = () => {
-    const currentDate = new Date();
-    const currentHour = currentDate.getHours();
+const MODEL_NAMES = ["a.glb", "b.glb", "c.glb", "d.glb", "e.glb", "f.glb", "g.glb", "h.glb", "i.glb"];
 
-    // Divide 24 hours into 9 intervals (0-2.67, 2.67-5.33, ..., 21.33-24)
-    const intervalLength = 24 / 9;
-    const intervalIndex = Math.floor(currentHour / intervalLength);
+const getCurrentModel = () => {
+  const currentHour = new Date().getHours();
+  const intervalLength = 24 / MODEL_NAMES.length;
+  const intervalIndex = Math.floor(currentHour / intervalLength);
+  return MODEL_NAMES[intervalIndex];
+};
 
-    // Map each interval to a model
-    const modelNames = ["a.glb", "b.glb", "c.glb", "d.glb", "e.glb", "f.glb", "g.glb", "h.glb", "i.glb"];
-    return modelNames[intervalIndex];
-  };
+// Start downloading the active GLB and watch animation in parallel at module load
+const initialModel = getCurrentModel();
+useGLTF.preload(`/models/${initialModel}`);
+loadWatchAnimation().catch(() => {});
 
-  const [currentModel, setCurrentModel] = useState(getCurrentModel);
+function Exp({ isMobile, onReady }) {
+  const [currentModel, setCurrentModel] = useState(initialModel);
 
   useEffect(() => {
-    const updateModelBasedOnTime = () => {
-      setCurrentModel(getCurrentModel());
-    };
+    const interval = setInterval(() => {
+      const nextModel = getCurrentModel();
+      setCurrentModel((prev) => (prev === nextModel ? prev : nextModel));
+    }, 60000);
 
-    const interval = setInterval(updateModelBasedOnTime, 60000); // Check every minute
-    updateModelBasedOnTime(); // Check immediately when the component mounts
-
-    return () => clearInterval(interval); // Cleanup interval on component unmount
+    return () => clearInterval(interval);
   }, []);
 
   return (
@@ -54,7 +54,8 @@ function Exp({ isMobile }) {
         {currentModel && (
           <Avatar
             modelFile={currentModel}
-            key={currentModel} // Ensure the Avatar component reloads when the model changes
+            key={currentModel}
+            onReady={onReady}
           />
         )}
       </group>

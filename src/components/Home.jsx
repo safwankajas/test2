@@ -1,4 +1,3 @@
-import {motion } from "framer-motion";
 import { styles} from '../style';
 import {ComputersCanvas} from './canvas'
 import {Abc} from '../components'
@@ -24,23 +23,6 @@ const Home = () => {
       </div>
     {/* <ComputersCanvas /> */}
     <Abc/>
-      <div className=' absolute xs:bottom-10 xs:h-auto h-72 bottom-1 w-full flex justify-center items-center'>
-        <a href='#about' aria-label='Scroll to About section'>
-          <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
-            <motion.div
-              animate={{
-                y: [0, 24, 0],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                repeatType: "loop",
-              }}
-              className='w-3 h-3 rounded-full bg-secondary mb-1'
-            />
-          </div>
-        </a>
-      </div>
       <div className='  sm:hidden  absolute xs:top-10    h-96  top-1  w-full flex justify-center items-center'>
         
       </div>

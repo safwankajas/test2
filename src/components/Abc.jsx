@@ -20,10 +20,14 @@ const Abc = () => {
       ? window.matchMedia("(max-width: 500px)").matches
       : false
   );
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLoadingChange = useCallback((loading) => {
     setIsLoading(loading);
+  }, []);
+
+  const handleReady = useCallback(() => {
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {
@@ -49,7 +53,7 @@ const Abc = () => {
         className='d'
       >
         <Suspense fallback={<SuspenseFallback onLoadingChange={handleLoadingChange} />}>
-          <Exp isMobile={isMobile} />
+          <Exp isMobile={isMobile} onReady={handleReady} />
         </Suspense>
 
         <Preload all />

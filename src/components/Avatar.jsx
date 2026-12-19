@@ -1,35 +1,30 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { useAnimations, useFBX, useGLTF } from "@react-three/drei";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
+import { useAnimations, useGLTF } from "@react-three/drei";
+import { useWatchAnimation } from "../utils/watchAnimation";
 
-function Avatar({ modelFile }) {
+function Avatar({ modelFile, onReady }) {
   const group = useRef();
 
-  // Load the 3D model based on the provided file name
-  const { nodes, materials } = useGLTF(`models/${modelFile}`);
+  // Both suspend in parallel inside <Suspense> so the loader stays visible
+  // until model AND animation are ready (no T-pose flash).
+  const { nodes, materials } = useGLTF(`/models/${modelFile}`);
+  const watchClip = useWatchAnimation();
 
-  // Load watch animation and clone/filter clip to avoid mutating hook cache
-  // and skip tracks (like Armature.*) absent in the Wolf3D avatar rig
-  const { animations: rawAnimations } = useFBX("animations/watchfbx.fbx");
-  const animations = useMemo(() => {
-    if (!rawAnimations?.length) return [];
-    const clip = rawAnimations[0].clone();
-    clip.name = "watch";
-    clip.tracks = clip.tracks.filter(
-      (track) => !track.name.startsWith("Armature.")
-    );
-    return [clip];
-  }, [rawAnimations]);
+  const animations = useMemo(() => [watchClip], [watchClip]);
+  const { actions, mixer } = useAnimations(animations, group);
 
-  const { actions } = useAnimations(animations, group);
-
-  useEffect(() => {
+  // Apply frame 0 synchronously before paint so the very first visible
+  // frame is already in the animated pose.
+  useLayoutEffect(() => {
     const action = actions?.watch;
     if (!action) return;
     action.reset().play();
+    mixer.update(0);
+    if (onReady) onReady();
     return () => {
       action.stop();
     };
-  }, [actions]);
+  }, [actions, mixer, onReady]);
 
   return (
     <group ref={group} dispose={null}>
@@ -40,8 +35,6 @@ function Avatar({ modelFile }) {
           geometry={nodes.Wolf3D_Avatar.geometry}
           material={materials.Wolf3D_Avatar}
           skeleton={nodes.Wolf3D_Avatar.skeleton}
-          morphTargetDictionary={nodes.Wolf3D_Avatar.morphTargetDictionary}
-          morphTargetInfluences={nodes.Wolf3D_Avatar.morphTargetInfluences}
         />
       </group>
     </group>
