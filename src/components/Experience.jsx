@@ -198,7 +198,7 @@ const MilestoneCard = ({ milestone, progress, trigger, setAnchorRef, onOpen }) =
       type='button'
       onClick={onOpen}
       style={{ opacity, x, scale, pointerEvents }}
-      className='w-full text-left glass-panel glass-panel-hover rounded-2xl p-4 sm:p-5 lg:p-6 relative group cursor-pointer will-change-[transform,opacity]'
+      className='w-full min-w-0 overflow-hidden text-left glass-panel glass-panel-hover rounded-2xl p-4 sm:p-5 lg:p-6 relative group cursor-pointer will-change-[transform,opacity]'
     >
       <div className='flex items-center gap-3.5 sm:gap-4'>
         <div
@@ -224,11 +224,11 @@ const MilestoneCard = ({ milestone, progress, trigger, setAnchorRef, onOpen }) =
             </span>
           </div>
 
-          <h3 className='text-white font-bold text-[16px] sm:text-[19px] leading-snug tracking-tight truncate group-hover:text-[#c4b5fd] transition-colors'>
+          <h3 className='text-white font-bold text-[15.5px] sm:text-[19px] leading-snug tracking-tight sm:truncate group-hover:text-[#c4b5fd] transition-colors'>
             {milestone.title}
           </h3>
-          <div className='mt-0.5 flex flex-wrap items-center justify-between gap-2'>
-            <p className='text-secondary/90 text-[12.5px] sm:text-[13.5px] truncate'>
+          <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
+            <p className='text-secondary/90 text-[12px] sm:text-[13.5px] min-w-0 sm:truncate'>
               {milestone.org}
             </p>
             <span className='inline-flex items-center gap-1 text-[11px] font-semibold text-[#c4b5fd] group-hover:text-white transition-colors flex-shrink-0'>
@@ -287,13 +287,13 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl bg-[#0e0b22]/95 border border-[#915eff]/35 p-6 sm:p-8 shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            className='relative w-full max-w-xl max-h-[82vh] flex flex-col overflow-hidden rounded-3xl bg-[#0e0b22]/95 border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]'
           >
-            {/* Header */}
-            <div className='flex items-start justify-between gap-4'>
+            {/* Fixed Header */}
+            <div className='flex-shrink-0 flex items-start justify-between gap-4 p-5 sm:p-7 pb-4 border-b border-white/10'>
               <div className='flex items-start gap-4 min-w-0'>
                 <div
-                  className='w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border border-white/20 shadow-[0_12px_28px_rgba(145,94,255,0.3)]'
+                  className='w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border border-white/20 shadow-[0_12px_28px_rgba(145,94,255,0.3)]'
                   style={{ background: milestone.iconBg }}
                 >
                   <span className='text-sm sm:text-base font-black text-white'>
@@ -315,7 +315,7 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
                   </div>
                   <h3
                     id='milestone-modal-title'
-                    className='text-white font-bold text-xl sm:text-2xl leading-snug tracking-tight'
+                    className='text-white font-bold text-lg sm:text-2xl leading-snug tracking-tight'
                   >
                     {milestone.title}
                   </h3>
@@ -340,26 +340,28 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
               </button>
             </div>
 
-            {/* Full Highlights */}
-            {milestone.points?.length > 0 && (
-              <ul className='mt-6 pt-5 border-t border-white/10 space-y-3'>
-                {milestone.points.map((point, idx) => (
-                  <li
-                    key={`modal-pt-${idx}`}
-                    className='flex items-start gap-3 text-secondary/95 text-[13.5px] sm:text-[14.5px] leading-relaxed'
-                  >
-                    <span
-                      style={{ backgroundColor: milestone.dotColor }}
-                      className='mt-[8px] w-1.5 h-1.5 rounded-full flex-shrink-0'
-                    />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {/* Scrollable Body Content */}
+            <div className='flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-5'>
+              {milestone.points?.length > 0 && (
+                <ul className='space-y-3'>
+                  {milestone.points.map((point, idx) => (
+                    <li
+                      key={`modal-pt-${idx}`}
+                      className='flex items-start gap-3 text-secondary/95 text-[13.5px] sm:text-[14.5px] leading-relaxed'
+                    >
+                      <span
+                        style={{ backgroundColor: milestone.dotColor }}
+                        className='mt-[8px] w-1.5 h-1.5 rounded-full flex-shrink-0'
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-            {/* Modal footer navigation */}
-            <div className='mt-7 pt-4 border-t border-white/10 flex items-center justify-between gap-3'>
+            {/* Fixed Footer */}
+            <div className='flex-shrink-0 px-5 sm:px-7 py-4 border-t border-white/10 bg-[#0b081b]/70 flex items-center justify-between gap-3'>
               <button
                 type='button'
                 disabled={activeIndex <= 0}
@@ -484,10 +486,10 @@ const Experience = () => {
             ? width * 0.5
             : width * 0.64
         : idx === 0
-          ? 32
+          ? 28
           : idx % 2 === 1
-            ? 22
-            : 30;
+            ? 18
+            : 26;
       return { x, y: Math.max(24, Math.min(height - 16, centerY)) };
     });
 
@@ -649,7 +651,7 @@ const Experience = () => {
 
       <div
         ref={timelineRef}
-        className='relative mt-10 sm:mt-14 grid grid-cols-[52px_1fr] md:grid-cols-[minmax(260px,40%)_1fr] gap-3 md:gap-8 lg:gap-10'
+        className='relative mt-10 sm:mt-14 grid grid-cols-[44px_minmax(0,1fr)] md:grid-cols-[minmax(260px,40%)_minmax(0,1fr)] gap-2.5 md:gap-8 lg:gap-10 w-full min-w-0'
       >
         {/* Left pixel-accurate curved SVG track (ends cleanly at final dot!) */}
         <div ref={trackRef} className='relative'>
@@ -724,7 +726,7 @@ const Experience = () => {
         </div>
 
         {/* Uniform compact heading cards — click any card or "Read more" for modal */}
-        <div className='flex flex-col gap-6 sm:gap-8 md:gap-12 py-3'>
+        <div className='min-w-0 flex flex-col gap-6 sm:gap-8 md:gap-12 py-3'>
           {milestones.map((milestone, idx) => {
             const trigger =
               geometry.nodeFractions[idx] ??
