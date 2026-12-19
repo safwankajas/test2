@@ -64,6 +64,13 @@ function Exp({ isMobile, onReady }) {
     if (!group) return;
     const cam = state.camera;
 
+    // On mobile, keep the 3D avatar strictly at Home framing (no idle sway and
+    // no scroll-zoom into About so scrolling into About is completely glitch-free).
+    if (isMobile) {
+      group.rotation.y = 0;
+      return;
+    }
+
     const dt = Math.min(delta, 0.05);
     const vh = stableVhRef.current;
     // 0 = Home (full body), 1 = Overview (zoomed half-body portrait)
@@ -72,26 +79,21 @@ function Exp({ isMobile, onReady }) {
     const t = rawT * rawT * (3 - 2 * rawT);
 
     // On desktop, gently sway left-right (±7 deg) on Home and blend smoothly into
-    // a slight 3/4 portrait look on Overview. On mobile, skip idle sway so the avatar
-    // stays calm and steady unless manually rotated.
-    if (!isMobile) {
-      if (!isDraggingRef.current && rawT < 0.15) {
-        swayTimeRef.current += dt;
-        const swayTarget = Math.sin(swayTimeRef.current * 0.6) * 0.12;
-        group.rotation.y += (swayTarget - group.rotation.y) * Math.min(dt * 6, 1);
-      } else if (rawT >= 0.15) {
-        group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
-      }
-    } else {
-      group.rotation.y = 0;
+    // a slight 3/4 portrait look on Overview.
+    if (!isDraggingRef.current && rawT < 0.15) {
+      swayTimeRef.current += dt;
+      const swayTarget = Math.sin(swayTimeRef.current * 0.6) * 0.12;
+      group.rotation.y += (swayTarget - group.rotation.y) * Math.min(dt * 6, 1);
+    } else if (rawT >= 0.15) {
+      group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
     }
 
     // Smoothly zoom camera radius in to waist-up half portrait when scrolling into Overview
     // (preserving whatever angle the user rotated to on Home!)
     if (!isDraggingRef.current || rawT > 0.05) {
-      const targetRadius = isMobile ? 21 - 4.0 * t : 21 - 5.0 * t;
-      const targetY = isMobile ? 0.9 * t : 1.0 * t;
-      const targetX = isMobile ? 0 : -1.2 * t; // shifts portrait slightly right on desktop
+      const targetRadius = 21 - 5.0 * t;
+      const targetY = 1.0 * t;
+      const targetX = -1.2 * t; // shifts portrait slightly right on desktop
 
       const lerpFactor = Math.min(dt * 7, 1);
       const controls = controlsRef.current;

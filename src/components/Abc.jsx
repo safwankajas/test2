@@ -57,15 +57,34 @@ const Abc = () => {
       if (!el) return;
 
       const vh = stableVh;
-      const y = window.scrollY;
+      const y = Math.max(window.scrollY, 0);
       const ratio = y / vh;
+
+      if (isMobile) {
+        // On mobile, keep the 3D avatar strictly on Home (scroll it away naturally
+        // with the Home section so it never enters About or causes iOS blur glitches).
+        const clampedY = Math.min(y, vh * 1.2);
+        el.style.transform = `translate3d(0, ${-clampedY}px, 0)`;
+        el.style.opacity = "1";
+        el.style.pointerEvents = ratio < 0.55 ? "auto" : "none";
+
+        const nextActive = y < vh;
+        if (nextActive !== isActiveRef.current) {
+          isActiveRef.current = nextActive;
+          setIsActive(nextActive);
+        }
+        return;
+      }
+
+      // Desktop: keep persistent fixed stage zooming behind Overview
+      el.style.transform = "";
 
       // Only allow dragging the 3D avatar while on Home
       el.style.pointerEvents = ratio < 0.55 ? "auto" : "none";
 
       // Opacity: 1 on Home -> softens in Overview -> starts hiding the exact moment
       // the service cards box (#about-services) enters the lower viewport and reaches the 3D avatar.
-      const overviewTarget = isMobile ? 0.28 : 0.42;
+      const overviewTarget = 0.42;
       const baseOpacity =
         ratio <= 1 ? 1 - (1 - overviewTarget) * Math.min(Math.max(ratio, 0), 1) : overviewTarget;
 
@@ -84,13 +103,12 @@ const Abc = () => {
         }
       }
 
-      // Keep the WebGL canvas composited with opacity (avoid toggling visibility: hidden,
-      // which causes a flash/glitch on mobile GPU compositors when scrolling back up).
+      // Keep the WebGL canvas composited with opacity (avoid toggling visibility: hidden).
       el.style.opacity = opacity.toFixed(3);
 
       // Pause the WebGL render loop completely once the avatar has faded out below
       // #about-services, keeping the model warm in memory so scrolling back up is instant
-      // with zero reload and zero GPU competition while scrolling fast on mobile.
+      // with zero reload and zero GPU competition while scrolling fast.
       const nextActive = opacity > 0.01;
       if (nextActive !== isActiveRef.current) {
         isActiveRef.current = nextActive;
