@@ -7,7 +7,7 @@ let cachedError = null;
 export const loadWatchAnimation = () => {
   if (!cachedClipPromise) {
     cachedError = null;
-    cachedClipPromise = fetch("/animations/watch.json")
+    cachedClipPromise = fetch("/animations/watch.json", { priority: "high" })
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Failed to load watch animation (${res.status})`);

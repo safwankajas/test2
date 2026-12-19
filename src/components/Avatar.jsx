@@ -132,28 +132,24 @@ function Avatar({ modelFile, isMobile, onReady }) {
     };
 
     const scheduleUpgrade = () => {
-      // Give Home a brief breather after load so interactions feel instant first.
+      // Show the fast low-res avatar immediately, then kick off Stage 2 HQ PNG
+      // upgrade shortly after mount without waiting for unrelated below-the-fold images.
       timeoutHandle = window.setTimeout(() => {
         if (cancelled) return;
         if (typeof window.requestIdleCallback === "function") {
           idleHandle = window.requestIdleCallback(upgradeTextures, {
-            timeout: 2500,
+            timeout: 1500,
           });
         } else {
           upgradeTextures();
         }
-      }, isMobile ? 1400 : 900);
+      }, isMobile ? 600 : 450);
     };
 
-    if (document.readyState === "complete") {
-      scheduleUpgrade();
-    } else {
-      window.addEventListener("load", scheduleUpgrade, { once: true });
-    }
+    scheduleUpgrade();
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", scheduleUpgrade);
       if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleHandle);
       }

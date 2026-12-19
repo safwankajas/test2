@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
 
-const MAX_WAIT_MS = 6000;
-const HOLD_AT_100_MS = 220;
-const FADE_DURATION_MS = 650;
+const MAX_WAIT_MS = 4000;
+const HOLD_AT_100_MS = 180;
+const FADE_DURATION_MS = 550;
 
 const Preloader = () => {
   const [percent, setPercent] = useState(0);
   const [phase, setPhase] = useState("loading"); // 'loading' | 'fading' | 'done'
 
   useEffect(() => {
-    let target = 18;
+    let target = 20;
     let current = 0;
-    let pageLoaded = document.readyState === "complete";
     let avatarReady = Boolean(window.__avatarReady);
     let finished = false;
     let rafId = null;
@@ -26,36 +25,24 @@ const Preloader = () => {
       target = 100;
     };
 
-    const onWindowLoad = () => {
-      pageLoaded = true;
-      if (avatarReady) {
-        finish();
-      } else {
-        target = Math.max(target, 92);
-      }
-    };
-
     const onAvatarReady = () => {
       avatarReady = true;
       window.__avatarReady = true;
-      if (pageLoaded) {
-        finish();
-      } else {
-        target = Math.max(target, 94);
-      }
+      // Reveal immediately once the fast initial 3D avatar is ready — don't
+      // block on below-the-fold images or Stage 2 HQ texture upgrades.
+      finish();
     };
 
     const animate = (now) => {
       const elapsed = now - tickStart;
 
-      // Gradually advance target while assets download so the bar feels alive
+      // Gradually advance target while initial GLB + animation download
       if (!finished) {
-        const cap = pageLoaded ? 92 : 82;
-        const gentleTarget = Math.min(cap, 18 + elapsed * 0.032);
+        const gentleTarget = Math.min(88, 20 + elapsed * 0.045);
         if (gentleTarget > target) target = gentleTarget;
       }
 
-      const speed = finished ? 0.24 : 0.085;
+      const speed = finished ? 0.28 : 0.09;
       current += (target - current) * speed;
 
       if (finished && current >= 99.3) {
@@ -74,15 +61,10 @@ const Preloader = () => {
       rafId = window.requestAnimationFrame(animate);
     };
 
-    if (pageLoaded && avatarReady) {
+    if (avatarReady) {
       finish();
     } else {
-      if (!pageLoaded) {
-        window.addEventListener("load", onWindowLoad, { once: true });
-      }
-      if (!avatarReady) {
-        window.addEventListener("avatar-ready", onAvatarReady, { once: true });
-      }
+      window.addEventListener("avatar-ready", onAvatarReady, { once: true });
     }
 
     // Never trap a visitor on a slow/offline connection
@@ -97,7 +79,6 @@ const Preloader = () => {
       if (holdTimer !== null) window.clearTimeout(holdTimer);
       if (doneTimer !== null) window.clearTimeout(doneTimer);
       if (safetyTimer !== null) window.clearTimeout(safetyTimer);
-      window.removeEventListener("load", onWindowLoad);
       window.removeEventListener("avatar-ready", onAvatarReady);
     };
   }, []);
