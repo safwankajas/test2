@@ -16,6 +16,16 @@ const extractStartYear = (dateStr = "") => {
   return match ? match[0] : "";
 };
 
+const getOffsetTopRelativeTo = (el, ancestor) => {
+  let top = 0;
+  let cur = el;
+  while (cur && cur !== ancestor) {
+    top += cur.offsetTop;
+    cur = cur.offsetParent;
+  }
+  return top;
+};
+
 // Build a smooth C1 curved SVG path in exact pixel coordinates passing through
 // every milestone node (x, y) and ENDING EXACTLY at the final node (no extra tail).
 const buildCurvePath = (points, isDesktop) => {
@@ -325,23 +335,27 @@ const Experience = () => {
 
   const measureGeometry = useCallback(() => {
     const trackEl = trackRef.current;
-    if (!trackEl) return;
+    const containerEl = timelineRef.current;
+    if (!trackEl || !containerEl) return;
 
-    const trackRect = trackEl.getBoundingClientRect();
-    const width = Math.max(trackRect.width, 40);
-    const height = Math.max(trackRect.height, 100);
+    // Read breakpoint live so mobile <-> desktop switches never mix old/new coordinates
+    const desktopNow = window.matchMedia("(min-width: 768px)").matches;
+    const width = Math.max(trackEl.clientWidth, 40);
+    const height = Math.max(trackEl.clientHeight, 100);
 
     const points = milestones.map((_, idx) => {
       const anchor = anchorRefs.current[idx];
       if (!anchor) {
         return {
-          x: isDesktop ? width * 0.58 : 28,
+          x: desktopNow ? width * 0.58 : 28,
           y: ((idx + 0.5) / milestones.length) * height,
         };
       }
-      const r = anchor.getBoundingClientRect();
-      const centerY = r.top + r.height / 2 - trackRect.top;
-      const x = isDesktop
+      // Use layout offsetTop instead of getBoundingClientRect() so active
+      // Framer Motion transforms (y / scale) never skew node coordinates.
+      const centerY =
+        getOffsetTopRelativeTo(anchor, containerEl) + anchor.offsetHeight / 2;
+      const x = desktopNow
         ? idx === 0
           ? width * 0.62
           : idx % 2 === 1
@@ -355,38 +369,43 @@ const Experience = () => {
       return { x, y: Math.max(24, Math.min(height - 16, centerY)) };
     });
 
-    const { d, segments } = buildCurvePath(points, isDesktop);
+    const { d, segments } = buildCurvePath(points, desktopNow);
     const nodeFractions = measureNodeFractions(segments);
 
     setGeometry({ width, height, points, d, nodeFractions });
-  }, [isDesktop, milestones]);
+  }, [milestones]);
 
   useEffect(() => {
-    measureGeometry();
+    let raf1 = null;
+    let raf2 = null;
+    const scheduleMeasure = () => {
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
+      // Wait for CSS grid reflow across mobile <-> desktop switches to settle
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(measureGeometry);
+      });
+    };
+
+    scheduleMeasure();
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("orientationchange", scheduleMeasure);
+
     const container = timelineRef.current;
-    if (!container || typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", measureGeometry);
-      return () => window.removeEventListener("resize", measureGeometry);
+    let ro = null;
+    if (container && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(scheduleMeasure);
+      ro.observe(container);
     }
-    const ro = new ResizeObserver(measureGeometry);
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, [measureGeometry]);
 
-  // Measure real SVG pixel length once per resize (zero dash-gap glitches)
-  useEffect(() => {
-    const pathEl = activePathRef.current;
-    const glowEl = glowPathRef.current;
-    if (!pathEl || !geometry.d) return;
-    const len = pathEl.getTotalLength();
-    totalLenRef.current = len;
-    pathEl.style.strokeDasharray = `${len}`;
-    pathEl.style.strokeDashoffset = `${len}`;
-    if (glowEl) {
-      glowEl.style.strokeDasharray = `${len}`;
-      glowEl.style.strokeDashoffset = `${len}`;
-    }
-  }, [geometry.d]);
+    return () => {
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("orientationchange", scheduleMeasure);
+      if (ro) ro.disconnect();
+    };
+  }, [measureGeometry, isDesktop]);
 
   // Finish drawing & revealing the last card while it is still comfortably
   // inside the viewport on both desktop and mobile.
@@ -411,11 +430,31 @@ const Experience = () => {
     if (glowPathRef.current) glowPathRef.current.style.strokeDashoffset = offset;
   }, []);
 
-  useMotionValueEvent(smoothProgress, "change", applyPathOffset);
-
+  // Measure real SVG pixel length & apply current progress immediately
+  // (prevents flashing blank/stale stroke when resizing mobile <-> desktop).
   useEffect(() => {
+    const pathEl = activePathRef.current;
+    const glowEl = glowPathRef.current;
+    if (!pathEl || !geometry.d) return;
+    const len = pathEl.getTotalLength();
+    totalLenRef.current = len;
+    pathEl.style.strokeDasharray = `${len}`;
+    if (glowEl) {
+      glowEl.style.strokeDasharray = `${len}`;
+    }
     applyPathOffset(smoothProgress.get());
   }, [geometry.d, applyPathOffset, smoothProgress]);
+
+  useMotionValueEvent(smoothProgress, "change", applyPathOffset);
+
+  // Sync spring cleanly after a viewport breakpoint switch
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      smoothProgress.jump(scrollYProgress.get());
+      applyPathOffset(scrollYProgress.get());
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isDesktop, scrollYProgress, smoothProgress, applyPathOffset]);
 
   const setAnchorRef = (idx) => (el) => {
     anchorRefs.current[idx] = el;
