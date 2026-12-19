@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Navbar, Home, About, Experience, Tech, Work, Contact, StarsCanvas, Abc, SEO, CustomCursor } from './components';
+import { Navbar, Home, About, Experience, Tech, Contact, StarsCanvas, Abc, SEO, CustomCursor, Preloader } from './components';
 import Terminal from './Terminal';
 import { PAGE_SEO, SITE_CONFIG } from './config/siteConfig';
 import { navLinks, socialLinks } from './constants';
@@ -40,6 +40,9 @@ function Index() {
   return (
     <div className='relative z-0 bg-primary overflow-x-clip'>
       <SEO {...PAGE_SEO.home} />
+      {/* Non-blocking visual preloader rendered ABOVE the full SEO DOM,
+          fading out smoothly once page & 3D avatar are ready */}
+      <Preloader />
       <header className='relative bg-hero-pattern bg-cover bg-no-repeat bg-center'>
         <Navbar />
         <div className='relative'>
@@ -75,7 +78,7 @@ function Index() {
         <About />
         <Experience />
         <Tech />
-        <Work />
+        {/* Projects section temporarily hidden — re-enable <Work /> when ready */}
         <Contact />
       </main>
 

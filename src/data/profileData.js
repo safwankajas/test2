@@ -57,6 +57,8 @@ export const PROFILE_DATA = {
     contactTitle: "Contact.",
     contactEmail: "safwankajas@gmail.com",
     publicEmail: "safwankajas02@gmail.com",
+    whatsappNumber: "+91 9562836973",
+    whatsappUrl: "https://wa.me/919562836973",
     location: {
       city: "Bengaluru",
       region: "Karnataka",
@@ -127,7 +129,7 @@ export const PROFILE_DATA = {
   navLinks: [
     { id: "about", title: "About" },
     { id: "work", title: "Work" },
-    { id: "projects", title: "Projects" },
+    // { id: "projects", title: "Projects" }, // hidden until Projects section is re-enabled
     { id: "contact", title: "Contact" },
   ],
 

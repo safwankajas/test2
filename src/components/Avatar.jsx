@@ -29,6 +29,8 @@ function Avatar({ modelFile, isMobile, onReady }) {
     if (!action) return;
     action.reset().play();
     mixer.update(0);
+    window.__avatarReady = true;
+    window.dispatchEvent(new CustomEvent("avatar-ready"));
     if (onReady) onReady();
     return () => {
       action.stop();

@@ -53,6 +53,7 @@ const QUICK_RAIL = [
       </svg>
     ),
   },
+  /* Hidden while Projects section is temporarily disabled
   {
     id: "projects",
     label: "Projects",
@@ -71,6 +72,7 @@ const QUICK_RAIL = [
       </svg>
     ),
   },
+  */
   {
     id: "tech",
     label: "Skills",
@@ -438,7 +440,7 @@ const Home = () => {
             className='flex items-center gap-2.5'
           >
             <a
-              href='#projects'
+              href='#work'
               className='flex-1 text-center py-2.5 px-4 rounded-2xl bg-[#915eff] hover:bg-[#7c4dff] text-white text-xs font-semibold transition-all shadow-[0_10px_26px_rgba(145,94,255,0.4)] hover:-translate-y-0.5'
             >
               Explore Work
