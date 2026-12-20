@@ -2,6 +2,7 @@ import {StarsCanvas,ComputersCanvas} from './canvas'
 import Navbar from "./Navbar";
 import Home from "./Home";
 import About from "./About";
+import AboutV2 from "./AboutV2";
 import Experience from "./Experience";
 import Tech from "./Tech";
 import TechV2 from "./TechV2";
@@ -19,6 +20,7 @@ export {
  Navbar,
  Home,
  About,
+ AboutV2,
  Experience,
  Tech,
  TechV2,

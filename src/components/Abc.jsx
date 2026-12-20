@@ -82,40 +82,18 @@ const Abc = () => {
         return;
       }
 
-      // Desktop (lg+): keep persistent fixed stage zooming behind Overview
+      // Desktop (lg+): sticky container stays pinned from Home through AboutV2
+      // and scrolls UP naturally with AboutV2 when entering Experience — never fades/hides.
       el.style.transform = "";
+      el.style.opacity = "1";
 
       // Only allow dragging the 3D avatar while on Home
       el.style.pointerEvents = ratio < 0.55 ? "auto" : "none";
 
-      // Opacity: 1 on Home -> softens in Overview -> starts hiding the exact moment
-      // the service cards box (#about-services) enters the lower viewport and reaches the 3D avatar.
-      const overviewTarget = 0.42;
-      const baseOpacity =
-        ratio <= 1 ? 1 - (1 - overviewTarget) * Math.min(Math.max(ratio, 0), 1) : overviewTarget;
-
-      const servicesEl = document.getElementById("about-services");
-      let opacity = baseOpacity;
-      if (servicesEl) {
-        const servicesTop = servicesEl.getBoundingClientRect().top;
-        const fadeStart = vh * 0.9; // service cards start reaching the avatar
-        const fadeEnd = vh * 0.45;  // fully hidden before cards take center screen
-        if (servicesTop < fadeStart) {
-          const fadeOut = Math.min(
-            Math.max((servicesTop - fadeEnd) / (fadeStart - fadeEnd), 0),
-            1
-          );
-          opacity = baseOpacity * fadeOut;
-        }
-      }
-
-      // Keep the WebGL canvas composited with opacity (avoid toggling visibility: hidden).
-      el.style.opacity = opacity.toFixed(3);
-
-      // Pause the WebGL render loop completely once the avatar has faded out below
-      // #about-services, keeping the model warm in memory so scrolling back up is instant
-      // with zero reload and zero GPU competition while scrolling fast.
-      const nextActive = opacity > 0.01;
+      // Pause the WebGL render loop only once the sticky container has actually
+      // scrolled off the top of the viewport, keeping the model warm in memory so
+      // scrolling back up shows it instantly in place.
+      const nextActive = el.getBoundingClientRect().bottom > -40;
       if (nextActive !== isActiveRef.current) {
         isActiveRef.current = nextActive;
         setIsActive(nextActive);

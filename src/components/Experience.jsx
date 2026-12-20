@@ -180,8 +180,14 @@ const MilestoneNode = ({ x, y, year, activeColor, progress, trigger, isDesktop }
   );
 };
 
-// Sleek uniform compact milestone card — click to open full details modal!
-const MilestoneCard = ({ milestone, progress, trigger, setAnchorRef, onOpen }) => {
+// Sleek glossy pill milestone card — click to open full details modal!
+const CARD_VARIANTS = [
+  { card: "pill-card-blue", btn: "btn-3d-teal" },
+  { card: "pill-card-charcoal", btn: "btn-3d-violet" },
+  { card: "pill-card-violet", btn: "btn-3d-teal" },
+];
+
+const MilestoneCard = ({ milestone, index, progress, trigger, setAnchorRef, onOpen }) => {
   const scrollTrigger = trigger * LINE_COMPLETE;
   const start = Math.max(0, scrollTrigger - 0.02);
   const end = Math.min(1, scrollTrigger + 0.13);
@@ -192,56 +198,54 @@ const MilestoneCard = ({ milestone, progress, trigger, setAnchorRef, onOpen }) =
   const pointerEvents = useTransform(progress, (v) =>
     v >= scrollTrigger - 0.01 ? "auto" : "none"
   );
+  const variant = CARD_VARIANTS[index % CARD_VARIANTS.length];
 
   return (
     <motion.button
       type='button'
       onClick={onOpen}
       style={{ opacity, x, scale, pointerEvents }}
-      className='w-full min-w-0 overflow-hidden text-left glass-panel glass-panel-hover rounded-2xl p-4 sm:p-5 lg:p-6 relative group cursor-pointer will-change-[transform,opacity]'
+      className={`w-full min-w-0 overflow-hidden text-left pill-card ${variant.card} p-3.5 sm:p-5 lg:p-5 relative group cursor-pointer will-change-[transform,opacity]`}
     >
-      <div className='flex items-center gap-3.5 sm:gap-4'>
+      <div className='flex items-center gap-3 sm:gap-4'>
         <div
           ref={setAnchorRef}
-          className='w-11 h-11 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#915eff]/30 shadow-[0_10px_24px_rgba(145,94,255,0.2)]'
-          style={{ background: milestone.iconBg }}
+          className='pill-icon-frame w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center flex-shrink-0'
         >
-          <span className='text-xs sm:text-sm font-black tracking-tight text-white'>
+          <span className='text-xs sm:text-base font-black tracking-tight text-white'>
             {milestone.monogram}
           </span>
         </div>
 
         <div className='min-w-0 flex-1'>
-          <div className='flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5'>
-            <span className='md:hidden text-[11px] font-black tracking-wider text-[#c4b5fd] tabular-nums'>
+          <div className='flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-0.5'>
+            <span className='md:hidden text-[10.5px] font-black tracking-wider text-white/90 tabular-nums'>
               {milestone.year}
             </span>
-            <span className='text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#00cea8]'>
+            <span className='text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/80'>
               {milestone.date}
             </span>
-            <span className='text-[9.5px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-secondary'>
+            <span className='hidden xs:inline-block text-[9px] font-bold uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-black/25 border border-white/20 text-white/90'>
               {milestone.kind}
             </span>
           </div>
 
-          <h3 className='text-white font-bold text-[15.5px] sm:text-[19px] leading-snug tracking-tight sm:truncate group-hover:text-[#c4b5fd] transition-colors'>
+          <h3 className='text-white font-bold text-[14px] sm:text-[18px] leading-snug tracking-tight sm:truncate'>
             {milestone.title}
           </h3>
-          <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
-            <p className='text-secondary/90 text-[12px] sm:text-[13.5px] min-w-0 sm:truncate'>
-              {milestone.org}
-            </p>
-            <span className='inline-flex items-center gap-1 text-[11px] font-semibold text-[#c4b5fd] group-hover:text-white transition-colors flex-shrink-0'>
-              Read more
-              <span
-                aria-hidden='true'
-                className='transition-transform group-hover:translate-x-0.5'
-              >
-                →
-              </span>
-            </span>
-          </div>
+          <p className='text-white/80 text-[11.5px] sm:text-[13px] min-w-0 sm:truncate mt-0.5'>
+            {milestone.org}
+          </p>
         </div>
+
+        <span
+          className={`btn-3d btn-3d-dark text-[11px] sm:text-xs px-3 py-2 sm:px-3.5 sm:py-2 flex-shrink-0`}
+        >
+          <span className='hidden sm:inline'>Read more</span>
+          <span className='btn-3d-icon' aria-hidden='true'>
+            →
+          </span>
+        </span>
       </div>
     </motion.button>
   );
@@ -308,7 +312,7 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
             }
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='relative w-full sm:max-w-xl h-[78dvh] sm:h-[520px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl bg-[#0e0b22]/95 border-t border-x sm:border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            className='glass-modal relative w-full sm:max-w-xl h-[78dvh] sm:h-[520px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x sm:border'
           >
             {/* Mobile bottom-sheet grab handle */}
             <div className='sm:hidden flex-shrink-0 pt-3 pb-1 flex justify-center'>
@@ -360,7 +364,7 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
                 type='button'
                 onClick={onClose}
                 aria-label='Close details'
-                className='w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/20 border border-white/15 text-white/90 text-xs flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors'
+                className='btn-3d btn-3d-dark w-9 h-9 text-xs flex-shrink-0'
               >
                 ✕
               </button>
@@ -392,9 +396,10 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
                 type='button'
                 disabled={activeIndex <= 0}
                 onClick={() => onSelect(activeIndex - 1)}
-                className='px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none border border-white/10 text-xs font-semibold text-white cursor-pointer transition-colors'
+                className='btn-3d btn-3d-dark px-4 py-2 text-xs'
               >
-                ← Previous
+                <span className='btn-3d-icon' aria-hidden='true'>←</span>
+                Previous
               </button>
               <span className='text-[11px] font-semibold text-secondary/75 tabular-nums'>
                 {activeIndex + 1} / {milestones.length}
@@ -403,9 +408,10 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
                 type='button'
                 disabled={activeIndex >= milestones.length - 1}
                 onClick={() => onSelect(activeIndex + 1)}
-                className='px-3.5 py-1.5 rounded-full bg-[#915eff]/20 hover:bg-[#915eff] disabled:opacity-30 disabled:pointer-events-none border border-[#915eff]/40 text-xs font-semibold text-white cursor-pointer transition-colors'
+                className='btn-3d btn-3d-violet px-4 py-2 text-xs'
               >
-                Next →
+                Next
+                <span className='btn-3d-icon' aria-hidden='true'>→</span>
               </button>
             </div>
           </motion.div>
@@ -761,6 +767,7 @@ const Experience = () => {
               <MilestoneCard
                 key={`card-${milestone.year}-${idx}`}
                 milestone={milestone}
+                index={idx}
                 progress={smoothProgress}
                 trigger={trigger}
                 setAnchorRef={setAnchorRef(idx)}

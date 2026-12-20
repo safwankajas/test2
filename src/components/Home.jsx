@@ -27,136 +27,61 @@ const QUICK_RAIL = [
     id: "about",
     label: "About",
     href: "#about",
-    bg: "linear-gradient(145deg, #5b54f0 0%, #2563eb 100%)",
-    glow: "rgba(79, 70, 229, 0.45)",
-    orbitPos: "top-[24%] left-3 sm:top-[22%] sm:left-[10%] lg:top-[19%] lg:left-[14%] xl:left-[18%]",
+    glow: "rgba(99, 102, 241, 0.48)",
+    orbitPos: "top-[24%] left-3 sm:top-[22%] sm:left-[10%] lg:top-[16%] lg:left-[17%] xl:left-[20%]",
     floatDelay: 0,
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round' className='w-5 h-5 text-white'>
-        <circle cx='12' cy='8' r='4' />
-        <path d='M4 20c0-4 3.6-7 8-7s8 3 8 7' />
-      </svg>
-    ),
+    iconSrc: "/icons/about.png",
   },
   {
     id: "work",
     label: "Experience",
     href: "#work",
-    bg: "linear-gradient(145deg, #a855f7 0%, #7c3aed 100%)",
-    glow: "rgba(147, 51, 234, 0.45)",
-    orbitPos: "top-[42%] left-2 sm:top-[38%] sm:left-[5%] lg:top-[32%] lg:left-[6%] xl:left-[10%]",
+    glow: "rgba(168, 85, 247, 0.48)",
+    orbitPos: "top-[42%] left-2 sm:top-[38%] sm:left-[5%] lg:top-[32%] lg:left-[8.5%] xl:left-[11.5%]",
     floatDelay: 0.35,
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round' className='w-5 h-5 text-white'>
-        <rect x='3' y='7' width='18' height='13' rx='2' />
-        <path d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' />
-      </svg>
-    ),
+    iconSrc: "/icons/experience.png",
   },
-  /* Hidden while Projects section is temporarily disabled
-  {
-    id: "projects",
-    label: "Projects",
-    href: "#projects",
-    bg: "rgba(18, 15, 42, 0.85)",
-    border: "1px solid rgba(255, 255, 255, 0.16)",
-    glow: "rgba(0, 206, 168, 0.3)",
-    orbitPos: "top-[60%] left-3 sm:top-[55%] sm:left-[5%] lg:top-[47%] lg:left-[3%] xl:left-[7%]",
-    floatDelay: 0.7,
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='#00cea8' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round' className='w-5 h-5'>
-        <rect x='3' y='3' width='7' height='7' rx='1.5' />
-        <rect x='14' y='3' width='7' height='7' rx='1.5' />
-        <rect x='3' y='14' width='7' height='7' rx='1.5' />
-        <rect x='14' y='14' width='7' height='7' rx='1.5' />
-      </svg>
-    ),
-  },
-  */
   {
     id: "tech",
     label: "Skills",
     href: "#tech",
-    bg: "rgba(18, 15, 42, 0.85)",
-    border: "1px solid rgba(255, 255, 255, 0.16)",
-    glow: "rgba(56, 189, 248, 0.28)",
-    orbitPos: "top-[28%] right-3 sm:top-[28%] sm:right-[10%] lg:right-auto lg:top-[62%] lg:left-[6%] xl:left-[10%]",
-    floatDelay: 1.05,
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='#38bdf8' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round' className='w-5 h-5'>
-        <polyline points='16 18 22 12 16 6' />
-        <polyline points='8 6 2 12 8 18' />
-      </svg>
-    ),
+    glow: "rgba(251, 146, 60, 0.42)",
+    orbitPos: "top-[28%] right-3 sm:top-[28%] sm:right-[10%] lg:right-auto lg:top-[48%] lg:left-[5%] xl:left-[8%]",
+    floatDelay: 0.7,
+    iconSrc: "/icons/skills.png",
   },
   {
     id: "contact",
     label: "Contact",
     href: "#contact",
-    bg: "rgba(255, 255, 255, 0.09)",
-    border: "1px solid rgba(255, 255, 255, 0.18)",
-    glow: "rgba(244, 114, 182, 0.24)",
-    orbitPos: "top-[46%] right-2 sm:top-[46%] sm:right-[5%] lg:right-auto lg:top-[76%] lg:left-[14%] xl:left-[18%]",
-    floatDelay: 1.4,
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='#f472b6' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round' className='w-5 h-5'>
-        <rect x='3' y='5' width='18' height='14' rx='2' />
-        <path d='m3 7 9 6 9-6' />
-      </svg>
-    ),
+    glow: "rgba(244, 114, 182, 0.48)",
+    orbitPos: "top-[46%] right-2 sm:top-[46%] sm:right-[5%] lg:right-auto lg:top-[64%] lg:left-[8.5%] xl:left-[11.5%]",
+    floatDelay: 1.05,
+    iconSrc: "/icons/contact.png",
   },
   {
     id: "resume",
     label: "Resume",
     href: siteInfo.resumePath,
-    bg: "rgba(255, 255, 255, 0.09)",
-    border: "1px solid rgba(255, 255, 255, 0.18)",
-    glow: "rgba(196, 181, 253, 0.25)",
-    orbitPos: "top-[64%] right-3 sm:top-[64%] sm:right-[8%] lg:right-auto lg:top-[83%] lg:left-[25%] xl:left-[28%]",
-    floatDelay: 1.75,
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='#c4b5fd' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round' className='w-5 h-5'>
-        <path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' />
-        <polyline points='14 2 14 8 20 8' />
-        <line x1='8' y1='13' x2='16' y2='13' />
-        <line x1='8' y1='17' x2='13' y2='17' />
-      </svg>
-    ),
+    glow: "rgba(45, 212, 191, 0.44)",
+    orbitPos: "top-[64%] right-3 sm:top-[64%] sm:right-[8%] lg:right-auto lg:top-[79.5%] lg:left-[17%] xl:left-[20%]",
+    floatDelay: 1.4,
+    iconSrc: "/icons/resume.png",
   },
 ];
 
 const SOCIAL_META = {
   github: {
     handle: "@safwankajas",
-    accent: "#e2e8f0",
-    bg: "rgba(255,255,255,0.08)",
-    icon: (
-      <svg viewBox='0 0 24 24' fill='currentColor' className='w-4 h-4'>
-        <path d='M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z' />
-      </svg>
-    ),
+    iconSrc: "/icons/github.png",
   },
   linkedin: {
     handle: "in/safwankajas",
-    accent: "#38bdf8",
-    bg: "rgba(14,165,233,0.16)",
-    icon: (
-      <svg viewBox='0 0 24 24' fill='currentColor' className='w-4 h-4'>
-        <path d='M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z' />
-      </svg>
-    ),
+    iconSrc: "/icons/linkedin.png",
   },
   instagram: {
     handle: "@safwankajas",
-    accent: "#f472b6",
-    bg: "linear-gradient(135deg, rgba(236,72,153,0.22), rgba(145,94,255,0.22))",
-    icon: (
-      <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' className='w-4 h-4'>
-        <rect x='3' y='3' width='18' height='18' rx='5' />
-        <circle cx='12' cy='12' r='4' />
-        <circle cx='17.5' cy='6.5' r='1' fill='currentColor' stroke='none' />
-      </svg>
-    ),
+    iconSrc: "/icons/instagram.png",
   },
 };
 
@@ -347,16 +272,26 @@ const Home = () => {
               >
                 <span
                   data-cursor-snap=''
-                  className='w-12 h-12 xl:w-[54px] xl:h-[54px] rounded-[16px] flex items-center justify-center backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1'
-                  style={{
-                    background: item.bg,
-                    border: item.border || "1px solid rgba(255,255,255,0.16)",
-                    boxShadow: `0 12px 28px ${item.glow}, inset 0 1px 0 rgba(255,255,255,0.22)`,
-                  }}
+                  className='relative w-[68px] h-[68px] xl:w-[76px] xl:h-[76px] rounded-[22px] flex items-center justify-center transition-transform duration-300 group-hover:scale-115 group-hover:-translate-y-1.5'
                 >
-                  {item.icon}
+                  {/* Soft ambient colored halo behind floating 3D clay sculpture */}
+                  <span
+                    aria-hidden='true'
+                    className='pointer-events-none absolute inset-1.5 rounded-full blur-xl opacity-55 group-hover:opacity-90 transition-opacity duration-300'
+                    style={{ backgroundColor: item.glow }}
+                  />
+                  <img
+                    src={item.iconSrc}
+                    alt={item.label}
+                    width={76}
+                    height={76}
+                    loading='eager'
+                    decoding='async'
+                    draggable={false}
+                    className='relative z-10 w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)] select-none'
+                  />
                 </span>
-                <span className='text-[10.5px] font-medium text-secondary/85 group-hover:text-white transition-colors tracking-wide'>
+                <span className='text-[11px] font-semibold text-white/85 group-hover:text-white transition-colors tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]'>
                   {item.label}
                 </span>
               </motion.a>
@@ -409,12 +344,17 @@ const Home = () => {
                   rel='noopener noreferrer'
                   aria-label={social.label}
                   title={social.label}
-                  className='py-3.5 flex items-center justify-center hover:bg-white/[0.06] transition-colors group'
-                  style={{ color: meta.accent }}
+                  className='py-2.5 flex items-center justify-center hover:bg-white/[0.06] transition-colors group'
                 >
-                  <span className='block scale-125 transition-transform group-hover:scale-[1.4]'>
-                    {meta.icon}
-                  </span>
+                  <img
+                    src={meta.iconSrc}
+                    alt=''
+                    width={32}
+                    height={32}
+                    loading='eager'
+                    decoding='async'
+                    className='w-8 h-8 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-115'
+                  />
                 </a>
               );
             })}
@@ -441,15 +381,17 @@ const Home = () => {
           >
             <a
               href='#work'
-              className='flex-1 text-center py-2.5 px-4 rounded-2xl bg-[#915eff] hover:bg-[#7c4dff] text-white text-xs font-semibold transition-all shadow-[0_10px_26px_rgba(145,94,255,0.4)] hover:-translate-y-0.5'
+              className='btn-3d btn-3d-violet flex-1 py-3 px-4 text-xs'
             >
               Explore Work
+              <span className='btn-3d-icon' aria-hidden='true'>→</span>
             </a>
             <a
               href={siteInfo.resumePath}
-              className={`py-2.5 px-5 rounded-2xl text-white text-xs font-semibold transition-all hover:border-white/25 hover:-translate-y-0.5 ${GLASS_CARD}`}
+              className='btn-3d btn-3d-dark py-3 px-4 text-xs'
             >
               Resume
+              <span className='btn-3d-icon' aria-hidden='true'>↗</span>
             </a>
           </motion.div>
         </motion.div>
@@ -495,10 +437,17 @@ const Home = () => {
                   target='_blank'
                   rel='noopener noreferrer'
                   aria-label={social.label}
-                  className='px-3.5 py-2 flex items-center justify-center active:bg-white/10 transition-colors'
-                  style={{ color: meta.accent }}
+                  className='px-3 py-1.5 flex items-center justify-center active:bg-white/10 transition-colors'
                 >
-                  {meta.icon}
+                  <img
+                    src={meta.iconSrc}
+                    alt=''
+                    width={24}
+                    height={24}
+                    loading='eager'
+                    decoding='async'
+                    className='w-6 h-6 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]'
+                  />
                 </a>
               );
             })}
@@ -537,15 +486,15 @@ const Home = () => {
                       onClick={() => setMobileMenuOpen(false)}
                       className='flex items-center gap-3 px-2.5 py-2 rounded-xl text-white/90 hover:bg-white/10 active:bg-white/15 transition-colors'
                     >
-                      <span
-                        className='w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0 scale-90'
-                        style={{
-                          background: item.bg,
-                          border: item.border || "1px solid rgba(255,255,255,0.16)",
-                        }}
-                      >
-                        {item.icon}
-                      </span>
+                      <img
+                        src={item.iconSrc}
+                        alt=''
+                        width={32}
+                        height={32}
+                        loading='eager'
+                        decoding='async'
+                        className='w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]'
+                      />
                       <span className='text-[13px] font-medium tracking-wide'>
                         {item.label}
                       </span>

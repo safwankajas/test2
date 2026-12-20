@@ -265,7 +265,7 @@ const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
             }
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='relative w-full sm:max-w-3xl h-[80dvh] sm:h-[580px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl bg-[#0e0b22]/95 border-t border-x sm:border border-[#915eff]/35 shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            className='glass-modal relative w-full sm:max-w-3xl h-[80dvh] sm:h-[580px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x sm:border'
           >
             {/* Mobile bottom-sheet grab handle */}
             <div className='sm:hidden flex-shrink-0 pt-3 pb-1 flex justify-center'>
@@ -290,45 +290,31 @@ const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
                   type='button'
                   onClick={onClose}
                   aria-label='Close skills modal'
-                  className='w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/20 border border-white/15 text-white/90 text-xs flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors'
+                  className='btn-3d btn-3d-dark w-9 h-9 text-xs flex-shrink-0'
                 >
                   ✕
                 </button>
               </div>
 
-              <div className='flex flex-wrap gap-1.5'>
+              <div className='flex flex-wrap gap-2'>
                 <button
                   type='button'
                   onClick={() => setFilter("all")}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border cursor-pointer transition-all ${
-                    filter === "all"
-                      ? "bg-[#915eff] border-[#c4b5fd]/60 text-white"
-                      : "bg-white/[0.05] border-white/10 text-secondary hover:text-white"
+                  className={`btn-3d px-3.5 py-2 text-[11px] uppercase tracking-wider ${
+                    filter === "all" ? "btn-3d-violet" : "btn-3d-dark"
                   }`}
                 >
                   All ({totalSkills})
                 </button>
-                {skillGroups.map((g, idx) => {
-                  const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
+                {skillGroups.map((g) => {
                   const active = filter === g.category;
                   return (
                     <button
                       key={g.category}
                       type='button'
                       onClick={() => setFilter(g.category)}
-                      style={
-                        active
-                          ? {
-                              background: theme.pillBg,
-                              borderColor: theme.pillBorder,
-                              color: "#ffffff",
-                            }
-                          : undefined
-                      }
-                      className={`px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-all ${
-                        active
-                          ? ""
-                          : "bg-white/[0.05] border-white/10 text-secondary hover:text-white"
+                      className={`btn-3d px-3.5 py-2 text-[11px] ${
+                        active ? "btn-3d-violet" : "btn-3d-dark"
                       }`}
                     >
                       {g.category}
@@ -355,22 +341,18 @@ const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
                     </span>
                   </div>
 
-                  <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5'>
+                  <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3'>
                     {g.items.map((item) => {
                       const pngIcon = iconLookup.get(normalize(item));
                       return (
                         <div
                           key={item}
-                          style={{
-                            background: theme.pillBg,
-                            borderColor: theme.pillBorder,
-                          }}
-                          className='rounded-xl border px-3 py-2.5 flex items-center gap-2.5 hover:brightness-125 transition-all min-w-0'
+                          className='pill-card pill-card-charcoal px-3 py-2.5 flex items-center gap-2.5 min-w-0'
                         >
-                          <span className='flex-shrink-0'>
-                            {renderSkillIcon(item, pngIcon, "w-5 h-5")}
+                          <span className='pill-icon-frame w-8 h-8 flex items-center justify-center flex-shrink-0 !rounded-xl'>
+                            {renderSkillIcon(item, pngIcon, "w-4.5 h-4.5")}
                           </span>
-                          <span className='text-white text-xs font-semibold truncate'>
+                          <span className='text-white text-xs font-bold truncate'>
                             {item}
                           </span>
                         </div>
@@ -389,8 +371,9 @@ const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
               <button
                 type='button'
                 onClick={onClose}
-                className='px-4 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/15 text-xs font-semibold text-white cursor-pointer transition-colors'
+                className='btn-3d btn-3d-dark px-4 py-2 text-xs'
               >
+                <span className='btn-3d-icon' aria-hidden='true'>✕</span>
                 Close
               </button>
             </div>
@@ -479,12 +462,12 @@ const TechV2 = () => {
             </AnimatePresence>
           </div>
 
-          <div className='flex items-center gap-1.5 pointer-events-auto'>
+          <div className='flex items-center gap-2 pointer-events-auto'>
             {activeGroup && (
               <button
                 type='button'
                 onClick={() => setOpenIndex(null)}
-                className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/15 text-white/90 text-[10px] font-semibold cursor-pointer transition-colors backdrop-blur-md'
+                className='btn-3d btn-3d-dark px-3 py-1.5 text-[10px]'
               >
                 All ✕
               </button>
@@ -492,9 +475,10 @@ const TechV2 = () => {
             <button
               type='button'
               onClick={() => setModalOpen(true)}
-              className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#915eff]/20 hover:bg-[#915eff] border border-[#c4b5fd]/35 text-[#e9d5ff] hover:text-white text-[10px] font-semibold cursor-pointer transition-colors backdrop-blur-md'
+              className='btn-3d btn-3d-violet px-3.5 py-1.5 text-[10.5px]'
             >
-              View all ↗
+              <span className='btn-3d-icon !w-4 !h-4 !text-[9px]' aria-hidden='true'>↗</span>
+              View all
             </button>
           </div>
         </div>

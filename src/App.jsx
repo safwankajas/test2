@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Navbar, Home, About, Experience, TechV2, Contact, StarsCanvas, Abc, SEO, CustomCursor, Preloader } from './components';
+import { Navbar, Home, AboutV2, Experience, TechV2, Contact, StarsCanvas, Abc, SEO, CustomCursor, Preloader } from './components';
 import Terminal from './Terminal';
 import { PAGE_SEO, SITE_CONFIG } from './config/siteConfig';
 import { navLinks, socialLinks } from './constants';
@@ -43,24 +43,32 @@ function Index() {
       {/* Non-blocking visual preloader rendered ABOVE the full SEO DOM,
           fading out smoothly once page & 3D avatar are ready */}
       <Preloader />
-      <header className='relative bg-primary lg:bg-hero-pattern lg:bg-cover lg:bg-no-repeat lg:bg-center'>
-        <Navbar />
-        <div className='relative'>
-          <Home />
-          <StarsCanvas />
+      {/* Combined Home + AboutV2 scroll range so on desktop (lg+) the 3D avatar
+          stays pinned through Home -> Overview and then scrolls UP naturally with
+          the Overview section (never fading/hiding), returning right back when
+          scrolling up. On mobile/tablet (< lg), it stays strictly in top 100svh. */}
+      <div className='relative'>
+        <div className='pointer-events-none absolute inset-0'>
+          <div className='relative h-[100svh] lg:sticky lg:top-0 lg:h-screen lg:h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
+            <Abc />
+          </div>
         </div>
-        {/* Seamless fade dissolving hero background & stars into #050816 */}
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute inset-x-0 bottom-0 h-44 z-[2] bg-gradient-to-b from-transparent via-[#050816]/70 to-[#050816]'
-        />
-      </header>
 
-      {/* On mobile/tablet (< lg), position ABSOLUTE inside the top 100svh so the 3D avatar
-          scrolls away natively with Home and can NEVER enter About or lag behind scroll.
-          On desktop (lg+), stay FIXED so it smoothly zooms into the Overview half-body portrait. */}
-      <div className='absolute inset-x-0 top-0 h-[100svh] lg:fixed lg:h-screen lg:h-[100lvh] z-[5] pointer-events-none transform-gpu overflow-hidden'>
-        <Abc />
+        <header className='relative bg-primary lg:bg-hero-pattern lg:bg-cover lg:bg-no-repeat lg:bg-center'>
+          <Navbar />
+          <div className='relative'>
+            <Home />
+            <StarsCanvas />
+          </div>
+          {/* Seamless fade dissolving hero background & stars into #050816 */}
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute inset-x-0 bottom-0 h-44 z-[2] bg-gradient-to-b from-transparent via-[#050816]/70 to-[#050816]'
+          />
+        </header>
+
+        {/* Using AboutV2 (tear-off flyer); original <About /> kept intact in components/About.jsx */}
+        <AboutV2 />
       </div>
 
       <main className='relative z-10'>
@@ -74,7 +82,6 @@ function Index() {
           <div className='absolute bottom-[8%] left-[15%] w-[520px] h-[520px] rounded-full bg-[#915eff]/10 blur-[130px]' />
         </div>
 
-        <About />
         <Experience />
         {/* Using TechV2 (interactive glass folders); original <Tech /> kept intact in components/Tech.jsx */}
         <TechV2 />

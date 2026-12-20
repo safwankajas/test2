@@ -62,29 +62,349 @@
   box-shadow: 0 0 0 3px rgba(145, 94, 255, 0.55), 0 0 24px rgba(145, 94, 255, 0.35) !important;
 }
 
+/* =========================================================
+   Refined Smoked Glass System (Apple / Linear aesthetic)
+   Calm translucent layers, hairline borders, subtle sheen
+   ========================================================= */
 .glass-panel {
-  background: rgba(145, 94, 255, 0.06);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(145, 94, 255, 0.22);
-  box-shadow: 0 16px 40px rgba(5, 8, 22, 0.35), inset 0 1px 0 rgba(196, 181, 253, 0.18);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @media (max-width: 767px) {
   .glass-panel,
   .vertical-timeline-element-content {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 
 .glass-panel-hover {
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .glass-panel-hover:hover {
-  border-color: rgba(145, 94, 255, 0.45);
-  box-shadow: 0 24px 60px rgba(145, 94, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Deep crystal-dark smoked glass modal */
+.glass-modal {
+  background: linear-gradient(
+    165deg,
+    rgba(22, 23, 42, 0.88) 0%,
+    rgba(11, 12, 24, 0.94) 100%
+  );
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 32px 96px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Calm unified frosted-glass card — subtle lift & crisp hairline border on hover */
+.pill-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pill-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0) 36%
+  );
+}
+
+.pill-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pill-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.095) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Very delicate tinted variants (whisper of color, never loud/plastic) */
+.pill-card-charcoal {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+}
+
+.pill-card-violet {
+  background: linear-gradient(
+    155deg,
+    rgba(145, 94, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.025) 60%
+  );
+  border-color: rgba(196, 181, 253, 0.16);
+}
+
+.pill-card-violet:hover {
+  border-color: rgba(196, 181, 253, 0.34);
+}
+
+.pill-card-teal {
+  background: linear-gradient(
+    155deg,
+    rgba(0, 206, 168, 0.11) 0%,
+    rgba(255, 255, 255, 0.025) 60%
+  );
+  border-color: rgba(110, 231, 183, 0.16);
+}
+
+.pill-card-teal:hover {
+  border-color: rgba(110, 231, 183, 0.34);
+}
+
+.pill-card-blue {
+  background: linear-gradient(
+    155deg,
+    rgba(56, 189, 248, 0.11) 0%,
+    rgba(255, 255, 255, 0.025) 60%
+  );
+  border-color: rgba(147, 197, 253, 0.16);
+}
+
+.pill-card-blue:hover {
+  border-color: rgba(147, 197, 253, 0.34);
+}
+
+.pill-card-light {
+  background: #ffffff;
+  border: 1px solid rgba(9, 8, 20, 0.1);
+  box-shadow: 0 2px 8px rgba(9, 8, 20, 0.05);
+}
+
+.pill-card-light::before {
+  display: none;
+}
+
+.pill-card-light:hover {
+  background: #ffffff;
+  border-color: rgba(9, 8, 20, 0.24);
+  box-shadow: 0 8px 20px rgba(9, 8, 20, 0.08);
+}
+
+/* Crisp smoked icon container */
+.pill-icon-frame {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Clean minimal pill buttons (quiet dark glass + crisp pearl/accent primary) */
+.btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease,
+    color 0.18s ease;
+}
+
+.btn-3d:hover {
+  transform: translateY(-1px);
+}
+
+.btn-3d:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-3d:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Clean arrow glyph without cramped outer ring */
+.btn-3d-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: transform 0.18s ease;
+}
+
+.btn-3d:hover .btn-3d-icon {
+  transform: translateX(1.5px);
+}
+
+/* Primary frosted pearl / bright glass CTA */
+.btn-3d-violet {
+  color: #0b0c18;
+  border-color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #ffffff 0%, #e7e9f8 100%);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.btn-3d-violet:hover {
+  background: #ffffff;
+  box-shadow:
+    0 10px 26px rgba(196, 181, 253, 0.28),
+    inset 0 1px 0 #ffffff;
+}
+
+/* Soft tinted glass action button */
+.btn-3d-teal {
+  color: #e6fff9;
+  border-color: rgba(94, 234, 212, 0.32);
+  background: rgba(0, 206, 168, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.btn-3d-teal:hover {
+  background: rgba(0, 206, 168, 0.24);
+  border-color: rgba(94, 234, 212, 0.52);
+}
+
+.btn-3d-green {
+  color: #ecfdf5;
+  border-color: rgba(74, 222, 128, 0.34);
+  background: rgba(34, 197, 94, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.btn-3d-green:hover {
+  background: rgba(34, 197, 94, 0.24);
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.btn-3d-neon {
+  color: #090814;
+  border-color: rgba(9, 8, 20, 0.12);
+  background: #e8ff47;
+  box-shadow: 0 4px 14px rgba(232, 255, 71, 0.22);
+}
+
+.btn-3d-neon:hover {
+  background: #f1ff7a;
+}
+
+/* Quiet smoked secondary glass button */
+.btn-3d-dark {
+  color: rgba(244, 245, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.btn-3d-dark:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+@media (max-width: 639px) {
+  .pill-card {
+    border-radius: 16px;
+  }
+
+  .pill-icon-frame {
+    border-radius: 12px;
+  }
+}
+
+/* Crisp high-contrast studio style inside AboutV2's light #f4f2ec poster */
+#about-services .pill-card-charcoal,
+#about-services .pill-card-violet,
+#about-services .pill-card-teal {
+  background: #0d0e1a;
+  border-color: rgba(9, 8, 20, 0.14);
+  box-shadow: 0 8px 20px rgba(9, 8, 20, 0.12);
+}
+
+#about-services .pill-card-charcoal:hover,
+#about-services .pill-card-violet:hover,
+#about-services .pill-card-teal:hover {
+  background: #141527;
+  border-color: rgba(9, 8, 20, 0.28);
+}
+
+#about-services .btn-3d-dark {
+  background: #0d0e1a;
+  color: #f4f2ec;
+  border-color: #0d0e1a;
+  box-shadow: none;
+}
+
+#about-services .btn-3d-dark:hover {
+  background: #23243b;
+}
+
+#about-services .btn-3d-teal,
+#about-services .btn-3d-green {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+#about-services .btn-3d-teal:hover {
+  background: rgba(0, 206, 168, 0.28);
+}
+
+#about-services .btn-3d-green:hover {
+  background: rgba(34, 197, 94, 0.3);
 }
 
 .hash-span {

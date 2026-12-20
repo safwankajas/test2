@@ -85,7 +85,7 @@ const CustomCursor = () => {
       }
 
       const snapHost = el.closest(SNAP_SELECTOR);
-      if (snapHost) {
+      if (snapHost && !snapHost.hasAttribute('data-no-cursor-snap')) {
         const innerSnap = snapHost.querySelector('[data-cursor-snap]');
         state.snapEl = innerSnap || snapHost;
         state.mode = 'snap';

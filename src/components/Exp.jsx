@@ -88,12 +88,16 @@ function Exp({ isMobile, isDesktop, onReady }) {
       group.rotation.y += (-0.18 * t - group.rotation.y) * Math.min(dt * 6, 1);
     }
 
-    // Smoothly zoom camera radius in to waist-up half portrait when scrolling into Overview
-    // (preserving whatever angle the user rotated to on Home!)
+    // Smoothly zoom camera to a balanced medium chest-up portrait anchored cleanly
+    // along the far-right edge beside the left-aligned flyer card (24px padding).
     if (!isDraggingRef.current || rawT > 0.05) {
-      const targetRadius = 21 - 5.0 * t;
-      const targetY = 1.0 * t;
-      const targetX = -1.2 * t; // shifts portrait slightly right on desktop
+      const targetRadius = 21 - 5.5 * t;  // 21 (full body) -> 15.5 (~13% smaller portrait)
+      const targetY = 1.85 * t;           // lowers avatar slightly for clean breathing room below header
+      const halfW =
+        targetRadius * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
+      // Keep ~1.65 world units between avatar center and right viewport edge so the
+      // portrait sits far right with ~24px breathing room across all desktop widths.
+      const targetX = -Math.max(halfW - 1.65, 0) * t;
 
       const lerpFactor = Math.min(dt * 7, 1);
       const controls = controlsRef.current;
