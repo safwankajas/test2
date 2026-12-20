@@ -10,6 +10,7 @@ import {
 } from "../constants";
 import { textVariant } from "../utils/motion";
 import { SectionWrapper } from "../hoc";
+import { ArrowUpRight } from "./ArrowIcon";
 
 const AboutV2 = () => {
   // null = shows default bold poster headline; number = shows that tab's content right inside the poster
@@ -200,7 +201,7 @@ const AboutV2 = () => {
       },
       {
         id: "resume",
-        stripLabel: "RESUME ↗",
+        stripLabel: "RESUME",
         kicker: "Quick Links",
         title: "Connect & Resume",
         renderBody: () => (
@@ -211,7 +212,7 @@ const AboutV2 = () => {
             >
               <span className='font-black text-sm'>Open Full Resume</span>
               <span className='btn-3d btn-3d-neon px-3.5 py-2 text-xs'>
-                <span className='btn-3d-icon' aria-hidden='true'>↗</span>
+                <span className='btn-3d-icon' aria-hidden='true'><ArrowUpRight /></span>
                 View
               </span>
             </a>
@@ -233,7 +234,7 @@ const AboutV2 = () => {
               >
                 <span className='truncate text-xs sm:text-sm font-bold'>{profileInfo.whatsappNumber}</span>
                 <span className='btn-3d btn-3d-green px-3 py-1.5 text-[11px] flex-shrink-0'>
-                  <span className='btn-3d-icon' aria-hidden='true'>↗</span>
+                  <span className='btn-3d-icon' aria-hidden='true'><ArrowUpRight /></span>
                   Chat
                 </span>
               </a>

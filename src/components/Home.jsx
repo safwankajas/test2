@@ -5,6 +5,8 @@ import {
   profileInfo,
   socialLinks,
 } from "../constants";
+import SkeletonImg from "./SkeletonImg";
+import { ArrowUpRight, ArrowRight } from "./ArrowIcon";
 
 const getGreetingInfo = () => {
   const now = new Date();
@@ -85,6 +87,18 @@ const SOCIAL_META = {
   },
 };
 
+const AVATAR_ROSTER = [
+  { file: "a.glb", label: "Gray Hoodie", thumb: "/icons/avatars/a.png" },
+  { file: "b.glb", label: "Holo White", thumb: "/icons/avatars/b.png" },
+  { file: "c.glb", label: "Holo Black", thumb: "/icons/avatars/c.png" },
+  { file: "d.glb", label: "Resort Shirt", thumb: "/icons/avatars/d.png" },
+  { file: "e.glb", label: "Zip Jacket", thumb: "/icons/avatars/e.png" },
+  { file: "f.glb", label: "Slate Crew", thumb: "/icons/avatars/f.png" },
+  { file: "g.glb", label: "Classic White", thumb: "/icons/avatars/g.png" },
+  { file: "h.glb", label: "Plum Hoodie", thumb: "/icons/avatars/h.png" },
+  { file: "i.glb", label: "Cyber Puffer", thumb: "/icons/avatars/i.png" },
+];
+
 const GLASS_CARD =
   "rounded-2xl bg-[#915eff]/[0.06] backdrop-blur-md border border-[#915eff]/22 shadow-[0_16px_40px_rgba(5,8,22,0.35),inset_0_1px_0_rgba(196,181,253,0.18)]";
 
@@ -92,11 +106,37 @@ const Home = () => {
   const heroRef = useRef(null);
   const [clockInfo, setClockInfo] = useState(getGreetingInfo);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileLookOpen, setMobileLookOpen] = useState(false);
+  const [selectedModel, setSelectedModel] = useState(() => {
+    const idx = Math.floor(new Date().getHours() / (24 / AVATAR_ROSTER.length));
+    return AVATAR_ROSTER[idx]?.file || "a.glb";
+  });
 
   useEffect(() => {
     const id = window.setInterval(() => setClockInfo(getGreetingInfo()), 30000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    const onModelChanged = (e) => {
+      if (e?.detail) setSelectedModel(e.detail);
+    };
+    window.addEventListener("avatar-model-changed", onModelChanged);
+    return () => window.removeEventListener("avatar-model-changed", onModelChanged);
+  }, []);
+
+  const selectAvatarModel = (file) => {
+    setSelectedModel(file);
+    window.dispatchEvent(new CustomEvent("select-avatar-model", { detail: file }));
+  };
+
+  const stepAvatarModel = (dir) => {
+    const curIdx = AVATAR_ROSTER.findIndex((m) => m.file === selectedModel);
+    const nextIdx =
+      ((curIdx === -1 ? 0 : curIdx) + dir + AVATAR_ROSTER.length) %
+      AVATAR_ROSTER.length;
+    selectAvatarModel(AVATAR_ROSTER[nextIdx].file);
+  };
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -212,12 +252,17 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Centered concentric studio halo stage (desktop lg+ only) */}
+      {/* Centered concentric studio halo stage + giant Hero name behind 3D avatar (desktop lg+ only) */}
       <motion.div
         aria-hidden='true'
         style={{ scale: circleScale, opacity: circleOpacity }}
-        className='hidden lg:flex pointer-events-none absolute inset-0 z-0 items-center justify-center pt-6'
+        className='hidden lg:flex pointer-events-none select-none absolute inset-0 z-0 items-center justify-center pt-6'
       >
+        {/* Giant bold Hero-Select display name directly behind the live 3D character */}
+        <p className='absolute inset-x-0 top-[47%] -translate-y-1/2 text-center font-black tracking-[-0.04em] leading-none whitespace-nowrap text-[clamp(76px,10.5vw,164px)] text-white/[0.16] drop-shadow-[0_0_60px_rgba(145,94,255,0.22)]'>
+          {siteInfo.name}
+        </p>
+
         <div className='relative w-[290px] h-[290px] xs:w-[320px] xs:h-[320px] sm:w-[420px] sm:h-[420px] lg:w-[490px] lg:h-[490px] rounded-full bg-[#915eff]/[0.04] backdrop-blur-[2px] border border-[#915eff]/22 shadow-[0_0_95px_rgba(145,94,255,0.2)]'>
           <div className='absolute -inset-5 sm:-inset-9 rounded-full border border-[#915eff]/15' />
           <div className='absolute inset-4 rounded-full border border-white/[0.07]' />
@@ -280,15 +325,14 @@ const Home = () => {
                     className='pointer-events-none absolute inset-1.5 rounded-full blur-xl opacity-55 group-hover:opacity-90 transition-opacity duration-300'
                     style={{ backgroundColor: item.glow }}
                   />
-                  <img
+                  <SkeletonImg
                     src={item.iconSrc}
                     alt={item.label}
                     width={76}
                     height={76}
-                    loading='eager'
-                    decoding='async'
-                    draggable={false}
-                    className='relative z-10 w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)] select-none'
+                    wrapperClassName='relative z-10 w-full h-full'
+                    skeletonClassName='rounded-[22px]'
+                    className='w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)] select-none'
                   />
                 </span>
                 <span className='text-[11px] font-semibold text-white/85 group-hover:text-white transition-colors tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]'>
@@ -346,13 +390,12 @@ const Home = () => {
                   title={social.label}
                   className='py-2.5 flex items-center justify-center hover:bg-white/[0.06] transition-colors group'
                 >
-                  <img
+                  <SkeletonImg
                     src={meta.iconSrc}
-                    alt=''
                     width={32}
                     height={32}
-                    loading='eager'
-                    decoding='async'
+                    wrapperClassName='w-8 h-8'
+                    skeletonClassName='rounded-xl'
                     className='w-8 h-8 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-115'
                   />
                 </a>
@@ -384,14 +427,14 @@ const Home = () => {
               className='btn-3d btn-3d-violet flex-1 py-3 px-4 text-xs'
             >
               Explore Work
-              <span className='btn-3d-icon' aria-hidden='true'>→</span>
+              <span className='btn-3d-icon' aria-hidden='true'><ArrowRight /></span>
             </a>
             <a
               href={siteInfo.resumePath}
               className='btn-3d btn-3d-dark py-3 px-4 text-xs'
             >
               Resume
-              <span className='btn-3d-icon' aria-hidden='true'>↗</span>
+              <span className='btn-3d-icon' aria-hidden='true'><ArrowUpRight /></span>
             </a>
           </motion.div>
         </motion.div>
@@ -415,7 +458,7 @@ const Home = () => {
       </motion.div>
 
       {/* Mobile poster-card bottom content (drifts & fades smoothly on scroll) */}
-      <div className='lg:hidden pointer-events-auto absolute inset-x-3 bottom-3 z-[16] p-6 pb-7 flex items-end justify-between gap-4'>
+      <div className='lg:hidden pointer-events-auto absolute inset-x-3 bottom-3 z-[16] px-5 pt-4 pb-6 flex items-end justify-between gap-4'>
         <motion.div
           style={{ x: mobileLeftX, y: mobileBottomY, opacity: mobileOpacity }}
           className='min-w-0 drop-shadow-[0_4px_18px_rgba(5,8,22,0.95)] will-change-transform'
@@ -439,13 +482,12 @@ const Home = () => {
                   aria-label={social.label}
                   className='px-3 py-1.5 flex items-center justify-center active:bg-white/10 transition-colors'
                 >
-                  <img
+                  <SkeletonImg
                     src={meta.iconSrc}
-                    alt=''
                     width={24}
                     height={24}
-                    loading='eager'
-                    decoding='async'
+                    wrapperClassName='w-6 h-6'
+                    skeletonClassName='rounded-lg'
                     className='w-6 h-6 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]'
                   />
                 </a>
@@ -454,11 +496,114 @@ const Home = () => {
           </div>
         </motion.div>
 
-        {/* Interactive quick-menu button (toggles About / Experience / Projects / Skills / Contact / Resume) */}
+        {/* Right mobile controls: compact current-character picker + 3D menu button */}
         <motion.div
           style={{ x: mobileRightX, y: mobileBottomY, opacity: mobileOpacity }}
-          className='relative flex-shrink-0 will-change-transform'
+          className='relative flex-shrink-0 flex flex-col items-center gap-3 will-change-transform'
         >
+          {/* Current character circular button — click to expand all 9 looks */}
+          <div className='relative'>
+            <AnimatePresence>
+              {mobileLookOpen && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onClick={() => setMobileLookOpen(false)}
+                    className='fixed inset-0 z-10'
+                  />
+                  <motion.div
+                    aria-label='Choose character look'
+                    initial={{ opacity: 0, y: 12, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.94 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className='absolute bottom-14 right-0 z-20 w-[238px] p-3 rounded-2xl bg-[#0e0b22]/95 backdrop-blur-xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                  >
+                    <div className='flex items-center justify-between mb-2.5 px-0.5'>
+                      <span className='text-[10px] font-bold uppercase tracking-[0.2em] text-secondary/80'>
+                        Choose Look
+                      </span>
+                      <button
+                        type='button'
+                        onClick={() => setMobileLookOpen(false)}
+                        aria-label='Close look picker'
+                        className='w-6 h-6 rounded-full bg-white/10 text-white/85 text-[10px] flex items-center justify-center'
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <div className='grid grid-cols-3 gap-2'>
+                      {AVATAR_ROSTER.map((item) => {
+                        const isActive = item.file === selectedModel;
+                        return (
+                          <button
+                            key={`mob-grid-${item.file}`}
+                            type='button'
+                            onClick={() => {
+                              selectAvatarModel(item.file);
+                              setMobileLookOpen(false);
+                            }}
+                            aria-pressed={isActive}
+                            className={`flex flex-col items-center gap-1 p-1.5 rounded-xl border transition-all active:scale-95 ${
+                              isActive
+                                ? "bg-white/12 border-white/75 shadow-[0_0_14px_rgba(167,139,250,0.45)]"
+                                : "bg-white/[0.04] border-white/10"
+                            }`}
+                          >
+                            <SkeletonImg
+                              src={item.thumb}
+                              alt={item.label}
+                              width={48}
+                              height={48}
+                              wrapperClassName='w-12 h-12 rounded-full overflow-hidden'
+                              skeletonClassName='rounded-full'
+                              className='w-full h-full rounded-full object-cover object-top'
+                            />
+                            <span className='text-[9px] font-semibold text-white/90 truncate max-w-full leading-none'>
+                              {item.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+
+            <button
+              type='button'
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setMobileLookOpen((prev) => !prev);
+              }}
+              aria-label={mobileLookOpen ? "Close character picker" : "Change character look"}
+              aria-expanded={mobileLookOpen}
+              className='relative z-20 w-12 h-12 rounded-full ring-2 ring-white/85 shadow-[0_8px_22px_rgba(145,94,255,0.45)] active:scale-90 transition-transform cursor-pointer'
+            >
+              <SkeletonImg
+                src={
+                  AVATAR_ROSTER.find((m) => m.file === selectedModel)?.thumb ||
+                  "/icons/avatars/a.png"
+                }
+                alt='Current look'
+                width={48}
+                height={48}
+                wrapperClassName='w-full h-full rounded-full overflow-hidden'
+                skeletonClassName='rounded-full'
+                className='w-full h-full rounded-full object-cover object-top'
+              />
+              <span
+                aria-hidden='true'
+                className='absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white text-[#050816] text-[9px] font-black flex items-center justify-center shadow'
+              >
+                {mobileLookOpen ? "✕" : "+"}
+              </span>
+            </button>
+          </div>
+
           <AnimatePresence>
             {mobileMenuOpen && (
               <>
@@ -486,14 +631,13 @@ const Home = () => {
                       onClick={() => setMobileMenuOpen(false)}
                       className='flex items-center gap-3 px-2.5 py-2 rounded-xl text-white/90 hover:bg-white/10 active:bg-white/15 transition-colors'
                     >
-                      <img
+                      <SkeletonImg
                         src={item.iconSrc}
-                        alt=''
                         width={32}
                         height={32}
-                        loading='eager'
-                        decoding='async'
-                        className='w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]'
+                        wrapperClassName='w-8 h-8 flex-shrink-0'
+                        skeletonClassName='rounded-xl'
+                        className='w-8 h-8 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]'
                       />
                       <span className='text-[13px] font-medium tracking-wide'>
                         {item.label}
@@ -509,48 +653,119 @@ const Home = () => {
             type='button'
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className='relative z-20 w-12 h-12 rounded-full bg-white/90 text-[#050816] flex items-center justify-center shadow-[0_10px_28px_rgba(145,94,255,0.45)] active:scale-90 transition-transform cursor-pointer'
+            onClick={() => {
+              setMobileLookOpen(false);
+              setMobileMenuOpen((prev) => !prev);
+            }}
+            className='relative z-20 w-14 h-14 rounded-2xl flex items-center justify-center active:scale-90 transition-transform cursor-pointer'
           >
-            <svg
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeWidth='2.2'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              className={`w-5 h-5 transition-transform duration-200 ${
-                mobileMenuOpen ? "rotate-90" : ""
-              }`}
-            >
-              {mobileMenuOpen ? (
-                <>
+            {mobileMenuOpen ? (
+              <span className='w-12 h-12 rounded-full bg-white/95 text-[#050816] flex items-center justify-center shadow-[0_10px_28px_rgba(145,94,255,0.45)]'>
+                <svg
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2.4'
+                  strokeLinecap='round'
+                  className='w-5 h-5'
+                >
                   <line x1='6' y1='6' x2='18' y2='18' />
                   <line x1='18' y1='6' x2='6' y2='18' />
-                </>
-              ) : (
-                <>
-                  <rect x='4' y='4' width='6.5' height='6.5' rx='1.8' />
-                  <rect x='13.5' y='4' width='6.5' height='6.5' rx='1.8' />
-                  <rect x='4' y='13.5' width='6.5' height='6.5' rx='1.8' />
-                  <rect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.8' />
-                </>
-              )}
-            </svg>
+                </svg>
+              </span>
+            ) : (
+              <SkeletonImg
+                src='/icons/menu.png'
+                alt='Menu'
+                width={56}
+                height={56}
+                wrapperClassName='w-14 h-14'
+                skeletonClassName='rounded-2xl'
+                className='w-14 h-14 object-contain drop-shadow-[0_10px_22px_rgba(145,94,255,0.45)]'
+              />
+            )}
           </button>
         </motion.div>
       </div>
 
-      {/* Desktop bottom center subtle hint */}
+      {/* Desktop Hero Character / Outfit Selector Dock with real 3D portrait thumbnails */}
       <motion.div
-        aria-hidden='true'
         style={{ opacity: hintOpacity }}
-        className='hidden lg:flex pointer-events-none select-none absolute bottom-5 inset-x-0 z-[15] justify-center'
+        className='hidden lg:flex pointer-events-auto absolute bottom-5 inset-x-0 z-[16] flex-col items-center gap-2.5'
       >
-        <div className='flex items-center gap-2 text-[10.5px] uppercase tracking-[0.22em] text-secondary/65'>
-          <span>Drag avatar to rotate</span>
+        <div className='flex items-center gap-2 px-2.5 py-2 rounded-full bg-[#090a1a]/62 backdrop-blur-xl border border-white/14 shadow-[0_18px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)]'>
+          <button
+            type='button'
+            onClick={() => stepAvatarModel(-1)}
+            aria-label='Previous character look'
+            className='w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/20 border border-white/15 text-white text-sm flex items-center justify-center cursor-pointer transition-colors flex-shrink-0'
+          >
+            ‹
+          </button>
+
+          <div className='flex items-center gap-2'>
+            {AVATAR_ROSTER.map((item) => {
+              const isActive = item.file === selectedModel;
+              return (
+                <button
+                  key={item.file}
+                  type='button'
+                  data-no-cursor-snap=''
+                  title={item.label}
+                  onClick={() => selectAvatarModel(item.file)}
+                  onMouseEnter={() =>
+                    window.dispatchEvent(
+                      new CustomEvent("preload-avatar-model", {
+                        detail: item.file,
+                      })
+                    )
+                  }
+                  aria-label={`Select ${item.label}`}
+                  aria-pressed={isActive}
+                  className={`relative rounded-full cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none ${
+                    isActive
+                      ? "-translate-y-2.5 mx-1 w-12 h-12 ring-[2.5px] ring-white shadow-[0_0_24px_rgba(167,139,250,0.68),0_12px_24px_rgba(0,0,0,0.6)] z-10"
+                      : "w-9 h-9 ring-1 ring-white/25 hover:ring-white/70 hover:-translate-y-1 opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <SkeletonImg
+                    src={item.thumb}
+                    alt={item.label}
+                    width={48}
+                    height={48}
+                    wrapperClassName='w-full h-full rounded-full overflow-hidden'
+                    skeletonClassName='rounded-full'
+                    className='w-full h-full rounded-full object-cover object-top select-none'
+                  />
+                  {isActive && (
+                    <span
+                      aria-hidden='true'
+                      className='absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white text-[#050816] flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.6)]'
+                    >
+                      <span className='w-1.5 h-1.5 rounded-full bg-[#7c3aed]' />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type='button'
+            onClick={() => stepAvatarModel(1)}
+            aria-label='Next character look'
+            className='w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/20 border border-white/15 text-white text-sm flex items-center justify-center cursor-pointer transition-colors flex-shrink-0'
+          >
+            ›
+          </button>
+        </div>
+
+        <div className='pointer-events-none select-none flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-secondary/75'>
+          <span className='px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white font-bold tracking-[0.14em]'>
+            {AVATAR_ROSTER.find((m) => m.file === selectedModel)?.label || "Outfit"}
+          </span>
           <span className='text-[#915eff]'>•</span>
-          <span>Scroll down</span>
+          <span>Drag avatar to rotate</span>
         </div>
       </motion.div>
     </section>

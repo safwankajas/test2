@@ -7,6 +7,7 @@ import { SectionWrapper } from "../hoc";
 import { technologies, skillGroups } from "../constants";
 import { styles } from "../style";
 import { renderSkillIcon } from "./SkillIcon";
+import { ArrowUpRight } from "./ArrowIcon";
 
 const Marquee = MarqueePkg?.default ?? MarqueePkg;
 
@@ -265,7 +266,7 @@ const AllSkillsModal = ({ isOpen, onClose, initialCategory, iconLookup }) => {
             }
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='glass-modal relative w-full sm:max-w-3xl h-[80dvh] sm:h-[580px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x sm:border'
+            className='glass-modal relative w-full sm:max-w-3xl h-[95dvh] max-h-[95dvh] sm:h-[580px] sm:max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x sm:border'
           >
             {/* Mobile bottom-sheet grab handle */}
             <div className='sm:hidden flex-shrink-0 pt-3 pb-1 flex justify-center'>
@@ -477,7 +478,7 @@ const TechV2 = () => {
               onClick={() => setModalOpen(true)}
               className='btn-3d btn-3d-violet px-3.5 py-1.5 text-[10.5px]'
             >
-              <span className='btn-3d-icon !w-4 !h-4 !text-[9px]' aria-hidden='true'>↗</span>
+              <span className='btn-3d-icon !w-3.5 !h-3.5' aria-hidden='true'><ArrowUpRight className='w-2.5 h-2.5' /></span>
               View all
             </button>
           </div>

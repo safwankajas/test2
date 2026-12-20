@@ -2,6 +2,7 @@ import Tilt from "react-parallax-tilt";
 import { motion } from "framer-motion";
 import { styles } from "../style";
 import { SectionWrapper } from "../hoc";
+import { ArrowUpRight } from "./ArrowIcon";
 import { projects, profileInfo } from "../constants";
 import { fadeIn, textVariant } from "../utils/motion";
 
@@ -65,7 +66,7 @@ const ProjectCard = ({
             )}
             <span className='absolute top-3 right-3 px-3 py-1 rounded-full bg-[#0e0b22]/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white flex items-center gap-1 group-hover:bg-[#915eff] group-hover:border-[#915eff] transition-colors'>
               Live
-              <span aria-hidden='true'>↗</span>
+              <ArrowUpRight className='w-3.5 h-3.5' />
             </span>
           </div>
 

@@ -312,7 +312,7 @@ const MilestoneModal = ({ milestones, activeIndex, onClose, onSelect }) => {
             }
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className='glass-modal relative w-full sm:max-w-xl h-[78dvh] sm:h-[520px] max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x sm:border'
+            className='glass-modal relative w-full sm:max-w-xl h-[95dvh] max-h-[95dvh] sm:h-[520px] sm:max-h-[85vh] flex flex-col overflow-hidden rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x sm:border'
           >
             {/* Mobile bottom-sheet grab handle */}
             <div className='sm:hidden flex-shrink-0 pt-3 pb-1 flex justify-center'>

@@ -21,6 +21,7 @@ loadWatchAnimation().catch(() => {});
 
 function Exp({ isMobile, isDesktop, onReady }) {
   const [currentModel, setCurrentModel] = useState(initialModel);
+  const manualModelRef = useRef(false);
   const avatarGroupRef = useRef();
   const controlsRef = useRef();
   const isDraggingRef = useRef(false);
@@ -135,7 +136,37 @@ function Exp({ isMobile, isDesktop, onReady }) {
   });
 
   useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("avatar-model-changed", { detail: currentModel })
+    );
+  }, [currentModel]);
+
+  useEffect(() => {
+    const handleSelectModel = (event) => {
+      const next = event?.detail;
+      if (!next || !MODEL_NAMES.includes(next)) return;
+      manualModelRef.current = true;
+      useGLTF.preload(`/models/${next}`);
+      setCurrentModel(next);
+    };
+
+    const handlePreloadModel = (event) => {
+      const next = event?.detail;
+      if (!next || !MODEL_NAMES.includes(next)) return;
+      useGLTF.preload(`/models/${next}`);
+    };
+
+    window.addEventListener("select-avatar-model", handleSelectModel);
+    window.addEventListener("preload-avatar-model", handlePreloadModel);
+    return () => {
+      window.removeEventListener("select-avatar-model", handleSelectModel);
+      window.removeEventListener("preload-avatar-model", handlePreloadModel);
+    };
+  }, []);
+
+  useEffect(() => {
     const interval = setInterval(() => {
+      if (manualModelRef.current) return;
       const nextModel = getCurrentModel();
       setCurrentModel((prev) => (prev === nextModel ? prev : nextModel));
     }, 60000);

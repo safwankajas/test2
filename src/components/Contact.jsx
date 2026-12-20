@@ -4,6 +4,8 @@ import { styles } from "../style";
 import { SectionWrapper } from "../hoc";
 import { fadeIn } from "../utils/motion";
 import { profileInfo, siteInfo, socialLinks } from "../constants";
+import SkeletonImg from "./SkeletonImg";
+import { ArrowUpRight } from "./ArrowIcon";
 
 const SOCIAL_ICONS = {
   github: "/icons/github.png",
@@ -39,17 +41,16 @@ const Contact = () => {
                 className='btn-3d btn-3d-dark pl-2 pr-4 py-1.5 text-xs gap-2 group'
               >
                 {SOCIAL_ICONS[link.id] ? (
-                  <img
+                  <SkeletonImg
                     src={SOCIAL_ICONS[link.id]}
-                    alt=''
                     width={24}
                     height={24}
-                    loading='eager'
-                    decoding='async'
-                    className='w-6 h-6 object-contain flex-shrink-0 drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110'
+                    wrapperClassName='w-6 h-6 flex-shrink-0'
+                    skeletonClassName='rounded-lg'
+                    className='w-6 h-6 object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110'
                   />
                 ) : (
-                  <span className='btn-3d-icon' aria-hidden='true'>↗</span>
+                  <span className='btn-3d-icon' aria-hidden='true'><ArrowUpRight /></span>
                 )}
                 <span>{link.label}</span>
               </a>
@@ -58,14 +59,13 @@ const Contact = () => {
               href={siteInfo.resumePath}
               className='btn-3d btn-3d-violet pl-2 pr-4 py-1.5 text-xs gap-2 group'
             >
-              <img
+              <SkeletonImg
                 src='/icons/resume.png'
-                alt=''
                 width={24}
                 height={24}
-                loading='eager'
-                decoding='async'
-                className='w-6 h-6 object-contain flex-shrink-0 drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)] transition-transform duration-200 group-hover:scale-110'
+                wrapperClassName='w-6 h-6 flex-shrink-0'
+                skeletonClassName='rounded-lg'
+                className='w-6 h-6 object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)] transition-transform duration-200 group-hover:scale-110'
               />
               <span>Resume</span>
             </a>
@@ -78,13 +78,12 @@ const Contact = () => {
             className='pill-card pill-card-charcoal flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 group'
           >
             <span className='w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0'>
-              <img
+              <SkeletonImg
                 src='/icons/contact.png'
-                alt=''
                 width={56}
                 height={56}
-                loading='eager'
-                decoding='async'
+                wrapperClassName='w-full h-full'
+                skeletonClassName='rounded-2xl'
                 className='w-full h-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.5)] transition-transform duration-200 group-hover:scale-110'
               />
             </span>
@@ -96,7 +95,7 @@ const Contact = () => {
             </div>
             <span className='btn-3d btn-3d-dark px-3 py-2 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs flex-shrink-0'>
               <span className='hidden xs:inline'>Mail</span>
-              <span className='btn-3d-icon' aria-hidden='true'>↗</span>
+              <span className='btn-3d-icon' aria-hidden='true'><ArrowUpRight /></span>
             </span>
           </a>
 
@@ -107,13 +106,12 @@ const Contact = () => {
             className='pill-card pill-card-charcoal flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 group'
           >
             <span className='w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0'>
-              <img
+              <SkeletonImg
                 src='/icons/whatsapp.png'
-                alt=''
                 width={56}
                 height={56}
-                loading='eager'
-                decoding='async'
+                wrapperClassName='w-full h-full'
+                skeletonClassName='rounded-2xl'
                 className='w-full h-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.5)] transition-transform duration-200 group-hover:scale-110'
               />
             </span>
@@ -125,19 +123,18 @@ const Contact = () => {
             </div>
             <span className='btn-3d btn-3d-dark px-3 py-2 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs flex-shrink-0'>
               <span className='hidden xs:inline'>Chat</span>
-              <span className='btn-3d-icon' aria-hidden='true'>↗</span>
+              <span className='btn-3d-icon' aria-hidden='true'><ArrowUpRight /></span>
             </span>
           </a>
 
           <div className='pill-card pill-card-charcoal flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 group'>
             <span className='w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0'>
-              <img
+              <SkeletonImg
                 src='/icons/location.png'
-                alt=''
                 width={56}
                 height={56}
-                loading='eager'
-                decoding='async'
+                wrapperClassName='w-full h-full'
+                skeletonClassName='rounded-2xl'
                 className='w-full h-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.5)] transition-transform duration-200 group-hover:scale-110'
               />
             </span>
